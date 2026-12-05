@@ -37,8 +37,8 @@ fun VyloraSplash(mulai: Boolean, onDone: () -> Unit) {
     LaunchedEffect(mulai) {
         if (!mulai) return@LaunchedEffect
         logo.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
-        teks.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
-        delay(500)
+        teks.animateTo(1f, tween(1600, easing = FastOutSlowInEasing))
+        delay(700)
         pudar.animateTo(0f, tween(300))
         onDone()
     }
