@@ -19,18 +19,19 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 @Composable
-fun VyloraSplash(onDone: () -> Unit) {
+fun VyloraSplash(mulai: Boolean, onDone: () -> Unit) {
     val logo = remember { Animatable(0f) }
     val teks = remember { Animatable(0f) }
     val pudar = remember { Animatable(1f) }
 
-    LaunchedEffect(Unit) {
-        logo.animateTo(1f, tween(900, easing = FastOutSlowInEasing)) // logo naik
-        teks.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) // teks kebuka
+        LaunchedEffect(mulai) {
+        if (!mulai) return@LaunchedEffect
+        logo.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+        teks.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
         delay(500)
         pudar.animateTo(0f, tween(300))
         onDone()
-    }
+        }
 
     Box(
         Modifier.fillMaxSize()
