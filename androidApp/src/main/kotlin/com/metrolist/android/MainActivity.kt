@@ -31,6 +31,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,6 +135,7 @@ class MainActivity : ComponentActivity() {
     private val navigationRestoration: NavigationRestorationViewModel by viewModels()
     private lateinit var startupPresentation: StartupPresentation
     private var startupTraceOpen = false
+    private val splashHilang = mutableStateOf(false)
 
     // Startup tracing must work before the debug Timber tree is installed.
     @SuppressLint("LogNotTimber")
@@ -153,6 +155,7 @@ class MainActivity : ComponentActivity() {
                 val keep = startupPresentation.keepSplash(now, app.startup.isReady, recovery.isRecovering, app.restoringBackup)
                 if (!keep && !splashReleased) {
                     splashReleased = true
+                    splashHilang.value = true
                     endStartupTrace()
                     Log.i(
                         "MetrolistStartup",
@@ -313,6 +316,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val app = application as App
                 var onboardingComplete by remember { mutableStateOf(app.onboardingManager.isComplete) }
+                var showSplash by rememberSaveable { mutableStateOf(true) }
                 Box(Modifier.fillMaxSize().onGloballyPositioned { startupPresentation.contentLaidOut = true }) {
                     if (onboardingComplete) {
                         MetrolistApp(
@@ -348,6 +352,10 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                         }
+                    }
+                    // harus paling bawah di Box biar nutupin layar, nunggu splash bawaan ilang dulu
+                    if (showSplash) {
+                        VyloraSplash(mulai = splashHilang.value) { showSplash = false }
                     }
                 }
             }
