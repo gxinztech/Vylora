@@ -1,5 +1,6 @@
 /*
  * Metrolist Project (C) 2026
+ * Vylora Development By Gxinz
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
@@ -38,7 +39,7 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-val DefaultThemeColor = Color(0xFF6750A4)
+val DefaultThemeColor = Color(0xFF7C4DFF)
 
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
@@ -68,17 +69,14 @@ fun parseThemeSeedColor(value: Long): Color {
     }
 }
 
+// parameternya dibiarin biar file lain yang manggil ga error, hasilnya selalu ungu
+@Suppress("UNUSED_PARAMETER")
 fun resolveThemeSeedColor(
     materialYouEnabled: Boolean,
     songArtworkColorsEnabled: Boolean,
     selectedThemeColor: Long,
     artworkSeedColor: Color?,
-): Color =
-    when {
-        !materialYouEnabled -> parseThemeSeedColor(selectedThemeColor)
-        songArtworkColorsEnabled && artworkSeedColor != null -> artworkSeedColor
-        else -> DefaultThemeColor
-    }
+): Color = DefaultThemeColor
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -196,10 +194,12 @@ private fun dynamicArtworkPaletteStyle(seedColor: Color): PaletteStyle {
     }
 }
 
+// kalau true, android bakal ngambil warna dari wallpaper dan ungunya ketimpa
+@Suppress("UNUSED_PARAMETER")
 fun shouldUseSystemDynamicColors(
     paletteStyle: ThemePaletteStyle,
     seedColor: Color,
-): Boolean = resolvePaletteStyle(paletteStyle, seedColor, seedFromArtwork = false) == PaletteStyle.TonalSpot
+): Boolean = false
 
 private fun generatedColorScheme(
     seedColor: Color,
