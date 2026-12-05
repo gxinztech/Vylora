@@ -234,6 +234,8 @@ class MainActivity : ComponentActivity() {
                 }
                 consumeDiscordCallback(intent)
                 app.restoreDeviceConnectIfEnabled()
+                // onboarding bawaan dilewat: langsung ditandain selesai, laporan crash dimatiin
+                if (!app.onboardingManager.isComplete) app.completeOnboarding(false)
                 prepareIncomingPlayback()
                 showContent()
             }
@@ -355,10 +357,20 @@ class MainActivity : ComponentActivity() {
                     }
                     // harus paling bawah di Box biar nutupin layar, nunggu splash bawaan ilang dulu
                     if (showSplash) {
-                        VyloraSplash(mulai = splashHilang.value) { showSplash = false }
+                        VyloraSplash(mulai = splashHilang.value) {
+                            showSplash = false
+                            mintaIzinNotif()
+                        }
                     }
                 }
             }
+        }
+    }
+
+    // dulu izinnya diminta di onboarding, jadi sekarang diminta di sini (android 13 ke atas)
+    private fun mintaIzinNotif() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 100)
         }
     }
 
