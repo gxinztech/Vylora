@@ -28,12 +28,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.R
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
@@ -107,6 +109,15 @@ val Screen.iconFilled: ImageVector?
         }
 
 @Composable
+private fun Screen.customIcon(): ImageVector? =
+    when (this) {
+        Screen.Home -> ImageVector.vectorResource(R.drawable.ic_nav_home)
+        Screen.Library -> ImageVector.vectorResource(R.drawable.ic_nav_library)
+        Screen.Settings -> ImageVector.vectorResource(R.drawable.ic_nav_settings)
+        else -> null
+    }
+
+@Composable
 fun MetrolistNavigationScaffold(
     navigator: Navigator,
     navigationState: NavigationState,
@@ -142,12 +153,13 @@ fun MetrolistNavigationScaffold(
     val items =
         screens.mapNotNull { screen ->
             val label = screen.labelRes?.let { stringResource(it) } ?: return@mapNotNull null
-            val icon = screen.icon ?: screen.iconFilled ?: return@mapNotNull null
+            val custom = screen.customIcon()
+            val icon = custom ?: screen.icon ?: screen.iconFilled ?: return@mapNotNull null
             AdaptiveNavigationItem(
                 key = screen,
                 label = label,
                 icon = icon,
-                selectedIcon = screen.iconFilled ?: icon,
+                selectedIcon = custom ?: screen.iconFilled ?: icon,
             )
         }
     val hapticManager = rememberMetrolistHaptics()
@@ -256,6 +268,7 @@ private fun floatingNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (isEmpty()) add(Screen.EasterEgg)
+        add(Screen.Settings)
     }
 
 private fun visibleNavigationItems(): List<Screen> =
@@ -264,6 +277,7 @@ private fun visibleNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
         if (isEmpty()) add(Screen.EasterEgg)
+        add(Screen.Settings)
     }
 
 private fun Modifier.navigationLongPress(
