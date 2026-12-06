@@ -23,6 +23,8 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -440,6 +442,10 @@ private fun SearchEmptyState(
         contentPadding = PaddingValues(top = 8.dp, bottom = 8.dp + bottomContentPadding),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
+        item(key = "jelajahi_genre") {
+            GenreSection(onGenreClick = onHistoryItemClick)
+        }
+
         if (recentSearchItems.isNotEmpty()) {
             item {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -548,19 +554,56 @@ private fun SearchEmptyState(
                     }
                 }
             }
-        } else if (recentSearchItems.isEmpty()) {
-            item {
-                Box(
-                    modifier = Modifier.fillParentMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = text.startTypingToSearch,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
+        }
+    }
+}
+
+// kata kunci tambahan biar hasil genre yang ambigu (Indonesia, Arab, Fokus, Tidur) lebih nyambung
+private val genreList =
+    listOf(
+        "Podcast" to "Podcast",
+        "Indonesia" to "Lagu Indonesia populer",
+        "Pop" to "Pop",
+        "K-pop" to "K-pop",
+        "Hiphop" to "Hip hop",
+        "Rock" to "Rock",
+        "Jazz" to "Jazz",
+        "Fokus" to "Musik fokus belajar",
+        "Tidur" to "Musik tidur",
+        "Pesta" to "Musik pesta",
+        "Anime" to "Anime",
+        "Punk" to "Punk",
+        "Arab" to "Lagu Arab",
+    )
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GenreSection(onGenreClick: (String) -> Unit) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth().padding(horizontal = 16.dp)) {
+            Text(
+                text = "Jelajahi Genre",
+                style = MaterialTheme.typography.headlineMediumEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(12.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                genreList.forEach { (label, kataKunci) ->
+                    Surface(
+                        onClick = { onGenreClick(kataKunci) },
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
+                        )
+                    }
                 }
             }
         }
