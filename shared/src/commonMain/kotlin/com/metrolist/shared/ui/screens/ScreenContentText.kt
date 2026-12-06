@@ -198,7 +198,7 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                 add(
                     LibraryAutoPlaylist(
                         "liked",
-                        stringResource(Res.string.liked),
+                        "Lagu yang disukai",
                         stringResource(Res.string.library_favorite_songs),
                         MetrolistIcons.Rounded.FavoriteBorder,
                     ),
@@ -208,43 +208,21 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                 add(
                     LibraryAutoPlaylist(
                         "downloaded",
-                        stringResource(Res.string.filter_downloaded),
+                        "Diunduh",
                         stringResource(Res.string.library_offline_songs),
                         MetrolistIcons.Outlined.Download,
                     ),
                 )
             }
-            if (Settings.shared.showTopPlaylist) {
-                add(
-                    LibraryAutoPlaylist(
-                        "top100",
-                        stringResource(Res.string.my_top_100),
-                        stringResource(Res.string.library_top_songs),
-                        MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
-                    ),
-                )
-            }
-            if (Settings.shared.showCachedPlaylist) {
-                add(
-                    LibraryAutoPlaylist(
-                        "cached",
-                        stringResource(Res.string.cached_playlist),
-                        stringResource(Res.string.library_cached_songs),
-                        MetrolistIcons.Outlined.Cached,
-                    ),
-                )
-            }
-            if (Settings.shared.showUploadedPlaylist) {
-                add(
-                    LibraryAutoPlaylist(
-                        "uploaded",
-                        stringResource(Res.string.uploaded_playlist_name),
-                        stringResource(Res.string.library_uploaded_songs),
-                        MetrolistIcons.Outlined.CloudUpload,
-                        badge = newLabel.takeIf { hasNewUploads },
-                    ),
-                )
-            }
+            // Riwayat membuka halaman riwayat bawaan, bukan playlist otomatis
+            add(
+                LibraryAutoPlaylist(
+                    "history",
+                    "Riwayat",
+                    "Lagu yang baru kamu putar",
+                    MetrolistIcons.Outlined.MusicHistory,
+                ),
+            )
         }
     return remember(playlists) { playlists }
 }
