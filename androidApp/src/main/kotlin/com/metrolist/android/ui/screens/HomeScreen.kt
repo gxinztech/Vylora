@@ -1,5 +1,6 @@
 /**
  * Metrolist Project (C) 2026
+ * Modified code for Vylora By Gxinz 2026
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
@@ -93,6 +94,7 @@ import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
+import com.metrolist.shared.model.isPodcastChip
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
@@ -203,6 +205,7 @@ fun HomeScreen(
         }
 
     val selectedChip = uiState.selectedChip
+    var berandaTab by rememberSaveable { mutableStateOf("Semua") }
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
@@ -341,11 +344,30 @@ fun HomeScreen(
 
                     else -> {
                         item {
+                            val podcastChip = uiState.chips.firstOrNull { it.isPodcastChip }
+                            // Semua dan Musik sama-sama konten beranda penuh; cuma Podcast yang pindah feed
+                            val activeTab = if (selectedChip?.isPodcastChip == true) "Podcast" else berandaTab
                             ChipShelf(
-                                options = uiState.chips,
-                                selectedOption = selectedChip,
-                                onSelectionChange = viewModel.shared::toggleChip,
-                                label = { it.title },
+                                options = listOf("Semua", "Musik", "Podcast"),
+                                selectedOption = activeTab,
+                                onSelectionChange = { tab ->
+                                    val pilihan = tab ?: "Semua"
+                                    when (pilihan) {
+                                        "Podcast" ->
+                                            if (podcastChip != null) {
+                                                berandaTab = pilihan
+                                                viewModel.shared.toggleChip(podcastChip)
+                                            } else {
+                                                Toast.makeText(context, "Podcast belum tersedia", Toast.LENGTH_SHORT).show()
+                                            }
+
+                                        else -> {
+                                            berandaTab = pilihan
+                                            viewModel.shared.toggleChip(null)
+                                        }
+                                    }
+                                },
+                                label = { it },
                                 modifier = Modifier.padding(top = 1.dp),
                             )
                         }
