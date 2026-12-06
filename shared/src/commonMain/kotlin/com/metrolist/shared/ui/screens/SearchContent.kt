@@ -23,8 +23,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -576,7 +574,6 @@ private val genreList =
         "Arab" to "Lagu Arab",
     )
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GenreSection(onGenreClick: (String) -> Unit) {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
@@ -587,22 +584,30 @@ private fun GenreSection(onGenreClick: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(12.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                genreList.forEach { (label, kataKunci) ->
-                    Surface(
-                        onClick = { onGenreClick(kataKunci) },
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
-                        )
+            // grid 2 kolom, kartu tinggi sama; kalau ganjil sisanya diisi spacer biar lebar tetap
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                genreList.chunked(2).forEach { baris ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        baris.forEach { (label, kataKunci) ->
+                            Surface(
+                                onClick = { onGenreClick(kataKunci) },
+                                shape = RoundedCornerShape(24.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f).height(72.dp),
+                            ) {
+                                Box(Modifier.fillMaxSize().padding(horizontal = 18.dp), contentAlignment = Alignment.CenterStart) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        if (baris.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
             }
