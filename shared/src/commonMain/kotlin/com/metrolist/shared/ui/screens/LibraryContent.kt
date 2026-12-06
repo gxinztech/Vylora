@@ -14,6 +14,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -74,6 +76,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -962,29 +965,81 @@ private fun AutoPlaylistItem(
     isGridView: Boolean,
     artworkModifier: Modifier,
 ) {
-    if (isGridView) {
-        Box(Modifier.fillMaxWidth()) {
-            GridCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                title = playlist.title,
-                subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
-                artworkModifier = artworkModifier,
+    val shape = RoundedCornerShape(28.dp)
+    val iconBox: @Composable (Modifier) -> Unit = { boxModifier ->
+        Box(
+            modifier = boxModifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = playlist.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(26.dp),
             )
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
-    } else {
-        Box(Modifier.fillMaxWidth()) {
-            ListCard(
-                cover = libraryCover(playlist.type).takeIf { Settings.shared.collectionCovers[playlist.type] == null },
-                title = playlist.title,
-                subtitle = playlist.subtitle,
-                thumbnail = Settings.shared.collectionCovers[playlist.type],
-                icon = playlist.icon,
-                artworkModifier = artworkModifier,
+    }
+    Box(Modifier.fillMaxWidth()) {
+        Surface(
+            shape = shape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            if (isGridView) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(18.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    iconBox(artworkModifier.size(52.dp))
+                    Column {
+                        Text(
+                            playlist.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            playlist.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(80.dp).padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    iconBox(artworkModifier.size(48.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            playlist.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            playlist.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+        playlist.badge?.let {
+            AutoPlaylistBadge(
+                it,
+                if (isGridView) Modifier.align(Alignment.TopEnd).padding(12.dp) else Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
             )
-            playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
         }
     }
 }
