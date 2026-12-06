@@ -176,6 +176,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
+// dipegang di sini supaya tombol cari di top bar (MetrolistApp) dan isi Koleksi pakai status yang sama
+object LibrarySearchState {
+    var open by mutableStateOf(false)
+}
+
 @OptIn(
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
@@ -266,7 +271,14 @@ fun LibraryScreen(
     val gridFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val isGridView = Settings.shared.libraryGridView(gridFilter)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
-    var isSearchOpen by remember { mutableStateOf(false) }
+    val isSearchOpen = LibrarySearchState.open
+    // pencarian ditutup dari top bar: kosongkan query biar daftar tidak ikut terfilter
+    LaunchedEffect(isSearchOpen) {
+        if (!isSearchOpen && searchQuery.isNotEmpty()) {
+            searchQuery = ""
+            viewModel.shared.setSearchQuery("")
+        }
+    }
     val hiddenItemVersion by HiddenLibraryItems.version.collectAsStateWithLifecycle()
     var menuItem by remember { mutableStateOf<Pair<HiddenLibraryItem, YTItem?>?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
@@ -537,7 +549,7 @@ fun LibraryScreen(
                     searchQuery = it
                     viewModel.shared.setSearchQuery(it)
                 },
-                onSearchToggle = { isSearchOpen = !isSearchOpen },
+                onSearchToggle = { LibrarySearchState.open = !LibrarySearchState.open },
                 contentMatchedSongs = contentMatchedSongs,
                 contentSearchHasMore = contentSearchHasMore,
                 onLoadMoreContentMatches = viewModel.shared::loadMoreContentMatches,

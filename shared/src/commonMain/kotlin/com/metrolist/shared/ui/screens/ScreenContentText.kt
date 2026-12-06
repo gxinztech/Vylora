@@ -199,30 +199,16 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                     LibraryAutoPlaylist(
                         "liked",
                         "Lagu yang disukai",
-                        stringResource(Res.string.library_favorite_songs),
+                        "Playlist",
                         MetrolistIcons.Rounded.FavoriteBorder,
                     ),
                 )
             }
-            if (Settings.shared.showDownloadedPlaylist) {
-                add(
-                    LibraryAutoPlaylist(
-                        "downloaded",
-                        "Diunduh",
-                        stringResource(Res.string.library_offline_songs),
-                        MetrolistIcons.Outlined.Download,
-                    ),
-                )
+            add(LibraryAutoPlaylist("add_artist", "Tambahkan artis", "Temukan artis favoritmu", MetrolistIcons.Filled.Add))
+            if (!Settings.shared.hidePodcasts) {
+                add(LibraryAutoPlaylist("add_podcast", "Tambahkan podcast", "Jelajahi podcast", MetrolistIcons.Filled.Add))
             }
-            // Riwayat membuka halaman riwayat bawaan, bukan playlist otomatis
-            add(
-                LibraryAutoPlaylist(
-                    "history",
-                    "Riwayat",
-                    "Lagu yang baru kamu putar",
-                    MetrolistIcons.Outlined.MusicHistory,
-                ),
-            )
+            add(LibraryAutoPlaylist("import_local", "Impor musik dari ponsel", "Tambahkan musik lokal", MetrolistIcons.Filled.Add))
         }
     return remember(playlists) { playlists }
 }

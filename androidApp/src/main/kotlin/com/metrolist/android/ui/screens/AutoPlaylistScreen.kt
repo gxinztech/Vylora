@@ -1004,7 +1004,7 @@ fun AutoPlaylistScreen(
                             content = content,
                         )
                     },
-                    cover = libraryCover(currentType).takeIf { collectionCovers[currentType] == null },
+                    cover = null,
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {

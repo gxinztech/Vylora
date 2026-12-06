@@ -4,6 +4,7 @@ package com.metrolist.android.ui
 
 import android.app.SearchManager
 import android.content.Context
+import android.widget.Toast
 import android.content.Intent
 import android.content.res.Configuration
 import android.nfc.NfcAdapter
@@ -213,6 +214,7 @@ import com.metrolist.android.ui.screens.HomeScreen
 import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
+import com.metrolist.android.ui.screens.LibrarySearchState
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
@@ -1581,6 +1583,18 @@ fun MetrolistApp(
                                                         emptyList()
                                                     }
                                                 val topBarActions: @Composable RowScope.() -> Unit = {
+                                                    if (displayedTopBarRoute == Screen.Library) {
+                                                        TopBarIconButton(
+                                                            floating = useFloatingTopBar,
+                                                            onClick = { LibrarySearchState.open = !LibrarySearchState.open },
+                                                        ) {
+                                                            Icon(
+                                                                if (LibrarySearchState.open) MetrolistIcons.Default.Close else MetrolistIcons.Default.Search,
+                                                                contentDescription = null,
+                                                                modifier = Modifier.size(28.dp),
+                                                            )
+                                                        }
+                                                    }
                                                     if (displayedTopBarRoute == Screen.Library &&
                                                         downloadRequests.any { it.state.isRunnable }
                                                     ) {
@@ -2635,6 +2649,7 @@ fun getEntryProvider(
         }
 
         entry<Screen.Library>(metadata = navTabMetadata) {
+            val libraryContext = LocalContext.current
             LibraryScreen(
                 viewModel = libraryViewModel,
                 floatingActionsBottomInset = floatingActionsBottomInset,
@@ -2645,8 +2660,10 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
                 onNavigateToAutoPlaylist = { type ->
-                    if (type == "history") {
-                        navigator.navigate(Screen.History)
+                    if (type == "add_artist" || type == "add_podcast") {
+                        navigator.navigate(Screen.Search)
+                    } else if (type == "import_local") {
+                        Toast.makeText(libraryContext, "Impor musik dari ponsel segera hadir", Toast.LENGTH_SHORT).show()
                     } else {
                         // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
                         navigator.navigate(Screen.Library)
