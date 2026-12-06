@@ -2660,7 +2660,7 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
                 onNavigateToAutoPlaylist = { type ->
-                    if (type == "add_artist" || type == "add_podcast") {
+                    if (type in setOf("add_artist", "add_podcast", "add_song", "add_album")) {
                         navigator.navigate(Screen.Search)
                     } else if (type == "import_local") {
                         Toast.makeText(libraryContext, "Impor musik dari ponsel segera hadir", Toast.LENGTH_SHORT).show()

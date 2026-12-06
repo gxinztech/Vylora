@@ -1,0 +1,58 @@
+package com.metrolist.shared.ui.icons
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.group
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+/** Logo Vylora versi garis saja (lingkaran + gelombang), tanpa isi warna. */
+val VyloraMark: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "VyloraMark",
+            defaultWidth = 56.dp,
+            defaultHeight = 56.dp,
+            viewportWidth = 56f,
+            viewportHeight = 56f,
+        ).apply {
+            // koordinat asli logo di kanvas 108, digeser supaya pas di kanvas 56
+            group(translationX = -26f, translationY = -26f) {
+                path(
+                    stroke = SolidColor(Color.Black),
+                    strokeLineWidth = 2.2f,
+                ) {
+                    moveTo(54f, 30f)
+                    arcToRelative(24f, 24f, 0f, true, true, 0f, 48f)
+                    arcToRelative(24f, 24f, 0f, true, true, 0f, -48f)
+                    close()
+                }
+                path(
+                    stroke = SolidColor(Color.Black),
+                    strokeLineWidth = 2.8f,
+                    strokeLineCap = StrokeCap.Round,
+                ) {
+                    bar(38.8f, 53.3f, 54.8f)
+                    bar(43.1f, 52.4f, 55.9f)
+                    bar(47.5f, 46.9f, 61.3f)
+                    bar(51.8f, 41.5f, 66.7f)
+                    bar(56.1f, 48.5f, 59.7f)
+                    bar(60.5f, 44.4f, 63.7f)
+                    bar(64.8f, 51.2f, 57.1f)
+                    bar(69.1f, 53.3f, 54.8f)
+                }
+            }
+        }.build()
+}
+
+private fun PathBuilder.bar(
+    x: Float,
+    top: Float,
+    bottom: Float,
+) {
+    moveTo(x, top)
+    verticalLineTo(bottom)
+}

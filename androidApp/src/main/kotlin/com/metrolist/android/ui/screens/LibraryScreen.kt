@@ -114,7 +114,6 @@ import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.more_options
-import com.metrolist.shared.generated.resources.new_playlist
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.rename
@@ -148,9 +147,7 @@ import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
-import com.metrolist.shared.ui.components.ScrollingAddButton
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
@@ -554,6 +551,46 @@ fun LibraryScreen(
                 contentSearchHasMore = contentSearchHasMore,
                 onLoadMoreContentMatches = viewModel.shared::loadMoreContentMatches,
                 onSearchDescendingChange = viewModel.shared::setSearchDescending,
+                onEmptyAction = { filter ->
+                    when (filter) {
+                        LibraryFilter.PLAYLISTS -> showNewPlaylistMenu = true
+                        LibraryFilter.ARTISTS -> onNavigateToAutoPlaylist?.invoke("add_artist")
+                        LibraryFilter.PODCASTS -> onNavigateToAutoPlaylist?.invoke("add_podcast")
+                        LibraryFilter.TRACKS -> onNavigateToAutoPlaylist?.invoke("add_song")
+                        LibraryFilter.ALBUMS -> onNavigateToAutoPlaylist?.invoke("add_album")
+                    }
+                },
+                emptyActionPopup = { filter ->
+                    if (filter == LibraryFilter.PLAYLISTS) {
+                        FabMenuPopup(
+                            expanded = rootActive && showNewPlaylistMenu,
+                            onDismissRequest = { showNewPlaylistMenu = false },
+                        ) {
+                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                                DropdownMenuItem(
+                                    modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(0, 2).shape).navigationPopupSource(),
+                                    text = { Text(stringResource(Res.string.create_playlist)) },
+                                    shape = groupedMenuItemShapes(0, 2).shape,
+                                    onClick = {
+                                        showNewPlaylistMenu = false
+                                        remoteCreationAvailable = GlobalYouTubeRepository.instance.canManagePlaylists()
+                                        createLocally = !remoteCreationAvailable
+                                        showCreateDialog = true
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(1, 2).shape),
+                                    text = { Text(stringResource(Res.string.import_playlist)) },
+                                    shape = groupedMenuItemShapes(1, 2).shape,
+                                    onClick = {
+                                        showNewPlaylistMenu = false
+                                        onNavigateToPlaylistImport()
+                                    },
+                                )
+                            }
+                        }
+                    }
+                },
                 itemContainer = { hiddenItem, item, isGridView, onClick, itemContent ->
                     val content: @Composable () -> Unit = {
                         LibraryItemContainer(
@@ -822,44 +859,6 @@ fun LibraryScreen(
                 },
                 modifier = Modifier.fillMaxSize(),
             ) { content() }
-        }
-
-        ScrollingAddButton(
-            label = stringResource(Res.string.new_playlist),
-            onClick = { showNewPlaylistMenu = true },
-            state = rememberScrollingFabState(activeLibraryGridState),
-            modifier =
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = floatingActionsBottomInset.value + 16.dp),
-        ) {
-            FabMenuPopup(
-                expanded = rootActive && showNewPlaylistMenu,
-                onDismissRequest = { showNewPlaylistMenu = false },
-            ) {
-                DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                    DropdownMenuItem(
-                        modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(0, 2).shape).navigationPopupSource(),
-                        text = { Text(stringResource(Res.string.create_playlist)) },
-                        shape = groupedMenuItemShapes(0, 2).shape,
-                        onClick = {
-                            showNewPlaylistMenu = false
-                            remoteCreationAvailable = GlobalYouTubeRepository.instance.canManagePlaylists()
-                            createLocally = !remoteCreationAvailable
-                            showCreateDialog = true
-                        },
-                    )
-                    DropdownMenuItem(
-                        modifier = Modifier.tvFocusHighlight(groupedMenuItemShapes(1, 2).shape),
-                        text = { Text(stringResource(Res.string.import_playlist)) },
-                        shape = groupedMenuItemShapes(1, 2).shape,
-                        onClick = {
-                            showNewPlaylistMenu = false
-                            onNavigateToPlaylistImport()
-                        },
-                    )
-                }
-            }
         }
     }
 

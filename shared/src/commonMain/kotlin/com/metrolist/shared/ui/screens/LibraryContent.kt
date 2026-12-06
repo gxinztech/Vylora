@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -81,6 +82,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -151,12 +153,14 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
+import com.metrolist.shared.ui.icons.VyloraMark
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.player.staticConnectedLeadingButtonShapes
 import com.metrolist.shared.ui.player.staticConnectedTrailingButtonShapes
@@ -276,6 +280,8 @@ fun LibraryContent(
     onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
+    onEmptyAction: (LibraryFilter) -> Unit = {},
+    emptyActionPopup: @Composable (LibraryFilter) -> Unit = {},
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -582,6 +588,12 @@ fun LibraryContent(
                                         ) {
                                             ContainedLoadingIndicator(label = text.loading)
                                         }
+                                    } else if (searchQuery.isBlank() && !showsLikedAlbums && effectiveFilter != null) {
+                                        LibraryEmptyState(
+                                            label = libraryFilterNoun(effectiveFilter),
+                                            onAdd = { onEmptyAction(effectiveFilter) },
+                                            popup = { emptyActionPopup(effectiveFilter) },
+                                        )
                                     } else {
                                         Text(
                                             when {
@@ -1314,3 +1326,45 @@ private data class LibraryGridCells(
         return with(cells) { calculateCrossAxisCellSizes(availableSize, spacing) }
     }
 }
+
+@Composable
+private fun LibraryEmptyState(
+    label: String,
+    onAdd: () -> Unit,
+    popup: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(
+            VyloraMark,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.size(96.dp),
+        )
+        Text(
+            "Belum ada $label Kamu",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        Box {
+            FilledTonalButton(onClick = onAdd, modifier = Modifier.navigationPopupSource(ButtonDefaults.shape)) {
+                Text("Tambahkan $label")
+            }
+            popup()
+        }
+    }
+}
+
+// nama jenis koleksi buat teks kosong
+private fun libraryFilterNoun(filter: LibraryFilter): String =
+    when (filter) {
+        LibraryFilter.TRACKS -> "Lagu"
+        LibraryFilter.PLAYLISTS -> "Playlist"
+        LibraryFilter.ARTISTS -> "Artis"
+        LibraryFilter.ALBUMS -> "Album"
+        LibraryFilter.PODCASTS -> "Podcast"
+    }
