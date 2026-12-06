@@ -264,7 +264,7 @@ android {
         applicationId = "com.vylora.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 160
+        versionCode = 162
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
