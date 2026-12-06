@@ -2645,9 +2645,13 @@ fun getEntryProvider(
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
                 onNavigateToPlaylistImport = { navigator.navigate(Screen.PlaylistImport) },
                 onNavigateToAutoPlaylist = { type ->
-                    // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
-                    navigator.navigate(Screen.Library)
-                    navigator.navigate(Screen.AutoPlaylist(type))
+                    if (type == "history") {
+                        navigator.navigate(Screen.History)
+                    } else {
+                        // Keep podcast auto playlists on the Library stack so Back returns to the podcast library.
+                        navigator.navigate(Screen.Library)
+                        navigator.navigate(Screen.AutoPlaylist(type))
+                    }
                 },
             )
         }
