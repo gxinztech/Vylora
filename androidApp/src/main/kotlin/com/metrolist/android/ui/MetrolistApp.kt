@@ -472,7 +472,8 @@ fun MetrolistApp(
             .takeIf { songArtworkColorsEnabled }
     MetrolistTheme(
         darkTheme = darkTheme,
-        dynamicColor = materialYouEnabled && hasDynamicColorSdk && artworkSeedColor == null,
+        // false biar warna wallpaper hp (yang bikin ijo di awal) ga kepake
+        dynamicColor = false,
         themeColor =
             resolveThemeSeedColor(
                 materialYouEnabled = materialYouEnabled,
@@ -480,7 +481,7 @@ fun MetrolistApp(
                 selectedThemeColor = Settings.shared.selectedThemeColor,
                 artworkSeedColor = artworkSeedColor,
             ),
-        themeColorFromArtwork = artworkSeedColor != null,
+        themeColorFromArtwork = false,
         pureBlack = pureBlack,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
