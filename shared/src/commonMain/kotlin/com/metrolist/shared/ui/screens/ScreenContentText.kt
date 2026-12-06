@@ -364,7 +364,7 @@ fun searchContentText() =
 fun searchScreenText() =
     SearchScreenText(
         contentText = searchContentText(),
-        searchPlaceholder = stringResource(Res.string.search_songs_artists_podcasts),
+        searchPlaceholder = "Cari lagu, podcast, album",
         back = stringResource(Res.string.back),
         clear = stringResource(Res.string.clear),
         microphoneContentDescription =
