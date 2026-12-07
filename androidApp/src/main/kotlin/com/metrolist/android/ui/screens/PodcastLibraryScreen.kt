@@ -71,7 +71,6 @@ import com.metrolist.shared.generated.resources.episodes_for_later
 import com.metrolist.shared.generated.resources.filter_channels
 import com.metrolist.shared.generated.resources.filter_downloaded
 import com.metrolist.shared.generated.resources.filter_episodes
-import com.metrolist.shared.generated.resources.library_empty
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_episodes
 import com.metrolist.shared.generated.resources.no_downloaded_episodes
@@ -97,6 +96,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.screens.LibraryEmptyState
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.launch
@@ -199,6 +199,16 @@ fun PodcastLibraryScreen(
                 )
             }
 
+            item(key = "add_podcast") {
+                AutoPlaylistCard(
+                    type = "add_podcast",
+                    title = "Tambahkan podcast",
+                    subtitle = "Jelajahi podcast",
+                    icon = MetrolistIcons.Filled.Add,
+                    onClick = { onNavigateToAutoPlaylist("add_podcast") },
+                )
+            }
+
             val showEpisodes = selectedTab == null || selectedTab == PodcastLibraryTab.EPISODES
             val showChannels = selectedTab == null || selectedTab == PodcastLibraryTab.CHANNELS
             val showDownloaded = selectedTab == null || selectedTab == PodcastLibraryTab.DOWNLOADED
@@ -232,9 +242,11 @@ fun PodcastLibraryScreen(
                             onClick = { onNavigateToPodcast(podcast.id) },
                         )
                     }
-                } else if (savedEpisodes.isEmpty() && selectedTab != null) {
+                } else if (savedEpisodes.isEmpty()) {
                     item(key = "episodes_empty") {
-                        EmptyPodcastLibrary(stringResource(Res.string.library_empty))
+                        Box(Modifier.fillMaxWidth().padding(vertical = 32.dp), contentAlignment = Alignment.Center) {
+                            LibraryEmptyState(label = "Podcast", onAdd = { onNavigateToAutoPlaylist("add_podcast") })
+                        }
                     }
                 }
             }

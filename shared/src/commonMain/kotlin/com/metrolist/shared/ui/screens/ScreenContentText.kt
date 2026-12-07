@@ -204,6 +204,7 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                     ),
                 )
             }
+            add(LibraryAutoPlaylist("add_playlist", "Tambahkan playlist", "Buat atau impor playlist", MetrolistIcons.Filled.Add))
             add(LibraryAutoPlaylist("add_artist", "Tambahkan artis", "Temukan artis favoritmu", MetrolistIcons.Filled.Add))
             if (!Settings.shared.hidePodcasts) {
                 add(LibraryAutoPlaylist("add_podcast", "Tambahkan podcast", "Jelajahi podcast", MetrolistIcons.Filled.Add))

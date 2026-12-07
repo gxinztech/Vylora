@@ -388,7 +388,7 @@ fun LibraryContent(
     }
     val visibleAutoPlaylists =
         remember(autoPlaylists, hiddenItemKeys, effectiveFilter, contentFilterVersion) {
-            if (effectiveFilter in setOf(LibraryFilter.ARTISTS, LibraryFilter.ALBUMS, LibraryFilter.PODCASTS)) {
+            if (effectiveFilter != null) {
                 emptyList()
             } else {
                 autoPlaylists.filterNot {
@@ -420,6 +420,13 @@ fun LibraryContent(
         val searchedItems =
             remember(prepared, reorderEnabled, reorderOrder) {
                 if (reorderEnabled) orderLibraryItems(prepared, reorderOrder) else prepared
+            }
+        // filter tertentu: kalau sudah ada isi, kartu "Tambahkan ..." muncul di atas daftar
+        val autoCards =
+            if (effectiveFilter != null && searchQuery.isBlank() && !showsLikedAlbums && searchedItems.isNotEmpty()) {
+                listOf(libraryAddCard(effectiveFilter))
+            } else {
+                searchedAutoPlaylists
             }
 
         val haptics = rememberMetrolistHaptics()
@@ -555,12 +562,12 @@ fun LibraryContent(
                             }
                         }
                         items(
-                            count = searchedAutoPlaylists.size,
-                            key = { "auto_${searchedAutoPlaylists[it].type}" },
+                            count = autoCards.size,
+                            key = { "auto_${autoCards[it].type}" },
                             contentType = { "auto_playlist" },
                             span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
                         ) { index ->
-                            val playlist = searchedAutoPlaylists[index]
+                            val playlist = autoCards[index]
                             Box(Modifier.animateItem()) {
                                 itemContainer(
                                     HiddenLibraryItem(
@@ -571,13 +578,20 @@ fun LibraryContent(
                                     ),
                                     null,
                                     isGridView,
-                                    { onAutoPlaylistClick(playlist.type) },
+                                    {
+                                        if (playlist.type == "add_playlist") {
+                                            onEmptyAction(LibraryFilter.PLAYLISTS)
+                                        } else {
+                                            onAutoPlaylistClick(playlist.type)
+                                        }
+                                    },
                                 ) {
                                     AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
                                 }
+                                if (playlist.type == "add_playlist") emptyActionPopup(LibraryFilter.PLAYLISTS)
                             }
                         }
-                        if (searchedItems.isEmpty() && searchedAutoPlaylists.isEmpty() && !error) {
+                        if (searchedItems.isEmpty() && autoCards.isEmpty() && !error) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
                                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                                     if (isLoading) {
@@ -1328,10 +1342,10 @@ private data class LibraryGridCells(
 }
 
 @Composable
-private fun LibraryEmptyState(
+fun LibraryEmptyState(
     label: String,
     onAdd: () -> Unit,
-    popup: @Composable () -> Unit,
+    popup: @Composable () -> Unit = {},
 ) {
     Column(
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -1367,4 +1381,13 @@ private fun libraryFilterNoun(filter: LibraryFilter): String =
         LibraryFilter.ARTISTS -> "Artis"
         LibraryFilter.ALBUMS -> "Album"
         LibraryFilter.PODCASTS -> "Podcast"
+    }
+
+private fun libraryAddCard(filter: LibraryFilter): LibraryAutoPlaylist =
+    when (filter) {
+        LibraryFilter.TRACKS -> LibraryAutoPlaylist("add_song", "Tambahkan lagu", "Cari lagu favoritmu", MetrolistIcons.Filled.Add)
+        LibraryFilter.PLAYLISTS -> LibraryAutoPlaylist("add_playlist", "Tambahkan playlist", "Buat atau impor playlist", MetrolistIcons.Filled.Add)
+        LibraryFilter.ARTISTS -> LibraryAutoPlaylist("add_artist", "Tambahkan artis", "Temukan artis favoritmu", MetrolistIcons.Filled.Add)
+        LibraryFilter.ALBUMS -> LibraryAutoPlaylist("add_album", "Tambahkan album", "Temukan album favoritmu", MetrolistIcons.Filled.Add)
+        LibraryFilter.PODCASTS -> LibraryAutoPlaylist("add_podcast", "Tambahkan podcast", "Jelajahi podcast", MetrolistIcons.Filled.Add)
     }
