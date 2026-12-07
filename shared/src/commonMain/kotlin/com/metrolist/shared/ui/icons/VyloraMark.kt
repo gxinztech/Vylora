@@ -85,3 +85,28 @@ fun vyloraPencil(tint: Color): ImageVector =
                 }
             }
         }.build()
+
+/** Panah ke bawah (garis); dipakai buat arah urutan, diputar kalau naik. */
+val VyloraArrowDown: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "VyloraArrowDown",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+            ) {
+                moveTo(12f, 5f)
+                verticalLineTo(19f)
+                moveTo(6f, 13f)
+                lineTo(12f, 19f)
+                lineTo(18f, 13f)
+            }
+        }.build()
+}

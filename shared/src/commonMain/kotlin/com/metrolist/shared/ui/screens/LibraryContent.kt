@@ -16,6 +16,21 @@ import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import com.metrolist.shared.ui.icons.VyloraArrowDown
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.draw.rotate
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -68,7 +83,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.path
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -433,6 +447,7 @@ fun LibraryContent(
             } else {
                 searchedAutoPlaylists
             }
+        val showEmpty = searchedItems.isEmpty() && (autoCards.isEmpty() || effectiveFilter != null) && !error
 
         val haptics = rememberMetrolistHaptics()
 
@@ -540,6 +555,10 @@ fun LibraryContent(
                                 onSearchToggle = toggleSearch,
                                 onFilterChange = onFilterChange,
                                 onGridViewChange = onGridViewChange,
+                                countLabel =
+                                    effectiveFilter?.takeIf { searchQuery.isBlank() }?.let {
+                                        "${searchedItems.size} ${libraryFilterNoun(it).lowercase()}"
+                                    },
                             )
                         }
                         if (onSearchQueryChange != null) {
@@ -566,45 +585,7 @@ fun LibraryContent(
                                 }
                             }
                         }
-                        items(
-                            count = autoCards.size,
-                            key = { "auto_${autoCards[it].type}" },
-                            contentType = { "auto_playlist" },
-                            span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
-                        ) { index ->
-                            val playlist = autoCards[index]
-                            val compact = effectiveFilter != null
-                            val onCardClick = {
-                                if (playlist.type == "add_playlist") {
-                                    onEmptyAction(LibraryFilter.PLAYLISTS)
-                                } else {
-                                    onAutoPlaylistClick(playlist.type)
-                                }
-                            }
-                            Box(Modifier.animateItem()) {
-                                if (compact && playlist.type.startsWith("add_")) {
-                                    Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onCardClick)) {
-                                        AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"), compact = true)
-                                    }
-                                } else {
-                                    itemContainer(
-                                        HiddenLibraryItem(
-                                            HiddenLibraryItemType.AUTO,
-                                            playlist.type,
-                                            playlist.title,
-                                            subtitle = playlist.subtitle,
-                                        ),
-                                        null,
-                                        isGridView,
-                                        onCardClick,
-                                    ) {
-                                        AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"), compact = compact)
-                                    }
-                                }
-                                if (playlist.type == "add_playlist") emptyActionPopup(LibraryFilter.PLAYLISTS)
-                            }
-                        }
-                        if (searchedItems.isEmpty() && (autoCards.isEmpty() || effectiveFilter != null) && !error) {
+                        if (showEmpty) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
                                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                                     if (isLoading) {
@@ -642,7 +623,55 @@ fun LibraryContent(
                                     }
                                 }
                             }
-                        } else {
+                        }
+                        if (autoCards.isNotEmpty() && (effectiveFilter == null || showEmpty)) {
+                            item(key = "koleksi_header", contentType = "header", span = { GridItemSpan(maxLineSpan) }) {
+                                Text(
+                                    "Koleksi",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(top = 8.dp),
+                                )
+                            }
+                        }
+                        items(
+                            count = autoCards.size,
+                            key = { "auto_${autoCards[it].type}" },
+                            contentType = { "auto_playlist" },
+                            span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
+                        ) { index ->
+                            val playlist = autoCards[index]
+                            val onCardClick = {
+                                if (playlist.type == "add_playlist") {
+                                    onEmptyAction(LibraryFilter.PLAYLISTS)
+                                } else {
+                                    onAutoPlaylistClick(playlist.type)
+                                }
+                            }
+                            Box(Modifier.animateItem()) {
+                                if (isGridView) {
+                                    itemContainer(
+                                        HiddenLibraryItem(
+                                            HiddenLibraryItemType.AUTO,
+                                            playlist.type,
+                                            playlist.title,
+                                            subtitle = playlist.subtitle,
+                                        ),
+                                        null,
+                                        true,
+                                        onCardClick,
+                                    ) {
+                                        AutoPlaylistItem(playlist, true, sharedArtwork("auto_${playlist.type}"))
+                                    }
+                                } else {
+                                    Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onCardClick)) {
+                                        AutoPlaylistItem(playlist, false, sharedArtwork("auto_${playlist.type}"))
+                                    }
+                                }
+                                if (playlist.type == "add_playlist") emptyActionPopup(LibraryFilter.PLAYLISTS)
+                            }
+                        }
+                        if (!showEmpty) {
                             items(
                                 count = searchedItems.size,
                                 key = { index -> searchedItems[index].libraryReorderKey },
@@ -757,6 +786,7 @@ private fun LibraryHeader(
     onSearchToggle: () -> Unit,
     onFilterChange: (LibraryFilter?) -> Unit,
     onGridViewChange: (Boolean) -> Unit,
+    countLabel: String? = null,
 ) {
     var sortExpanded by remember { mutableStateOf(false) }
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
@@ -766,17 +796,15 @@ private fun LibraryHeader(
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val ascending = sorting.direction == SortDirection.ASCENDING
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ChipShelf(
-            options =
-                LibraryFilter.entries.filterNot {
-                    it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts)
-                },
-            selectedOption = selectedFilter,
-            onSelectionChange = onFilterChange,
-            label = { text.filterLabels.getValue(it) },
-            modifier = Modifier.padding(top = 1.dp),
-            contentPadding = PaddingValues(horizontal = 2.dp),
-            showClearButton = true,
+        val tabFilters =
+            LibraryFilter.entries.filterNot {
+                it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts)
+            }
+        val tabOptions = listOf<LibraryFilter?>(null) + tabFilters
+        LibraryTabs(
+            labels = tabOptions.map { filter -> filter?.let { text.filterLabels.getValue(it) } ?: "Semua" },
+            selectedIndex = tabOptions.indexOf(selectedFilter).coerceAtLeast(0),
+            onSelect = { onFilterChange(tabOptions[it]) },
         )
         if (selectedFilter == LibraryFilter.ALBUMS) {
             ChipShelf(
@@ -800,7 +828,6 @@ private fun LibraryHeader(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Spacer(Modifier.weight(1f))
             if (isDesktop && isGridView) {
                 Box(Modifier.trackPressPosition { gridSizeMenuOffset = it.round() }) {
                     IconButton(
@@ -820,18 +847,43 @@ private fun LibraryHeader(
                     )
                 }
             }
-            // urutan: urutkan (paling kiri), daftar, kotak
+            val arrowTurn by animateFloatAsState(if (ascending) 180f else 0f, label = "sortArrow")
             Box(Modifier.trackPressPosition { sortMenuOffset = it.round() }) {
-                IconButton(
-                    onClick = { sortExpanded = true },
-                    modifier = Modifier.size(52.dp).tvFocusHighlight(CircleShape).menuAnchorSemantics(sortExpanded),
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.height(40.dp),
                 ) {
-                    Icon(
-                        VyloraSortIcon,
-                        contentDescription = text.sortOptions,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier
+                                .fillMaxHeight()
+                                .clickable { sortExpanded = true }
+                                .menuAnchorSemantics(sortExpanded)
+                                .padding(start = 16.dp, end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(text.sortLabels.getValue(sortType), style = MaterialTheme.typography.labelLarge)
+                            Icon(
+                                MetrolistIcons.Outlined.KeyboardArrowDown,
+                                contentDescription = text.sortOptions,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        Box(
+                            Modifier
+                                .fillMaxHeight()
+                                .clickable(enabled = sortType != LibrarySortType.MANUAL) {
+                                    Settings.shared.setLibrarySorting(
+                                        sortingFilter,
+                                        sorting.copy(direction = if (ascending) SortDirection.DESCENDING else SortDirection.ASCENDING),
+                                    )
+                                }.padding(horizontal = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(VyloraArrowDown, contentDescription = null, modifier = Modifier.size(18.dp).rotate(arrowTurn))
+                        }
+                    }
                 }
                 ExpressiveSelectionMenu(
                     expanded = sortExpanded,
@@ -856,50 +908,23 @@ private fun LibraryHeader(
                     },
                 )
             }
-            listOf(false, true).forEach { grid ->
-                val icon = if (grid) MetrolistIcons.Default.GridView else MetrolistIcons.AutoMirrored.Outlined.List
-                IconButton(
-                    onClick = { onGridViewChange(grid) },
-                    modifier = Modifier.size(52.dp).tvFocusHighlight(CircleShape),
-                ) {
-                    Icon(
-                        icon,
-                        contentDescription = if (grid) text.grid else text.list,
-                        tint = if (isGridView == grid) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
+            Spacer(Modifier.weight(1f))
+            countLabel?.let {
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(
+                onClick = { onGridViewChange(!isGridView) },
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+            ) {
+                Icon(
+                    if (isGridView) MetrolistIcons.AutoMirrored.Outlined.List else MetrolistIcons.Default.GridView,
+                    contentDescription = if (isGridView) text.list else text.grid,
+                    modifier = Modifier.size(26.dp),
+                )
             }
         }
     }
 }
-
-// ikon "urutkan" (tiga garis makin pendek); di set ikon bawaan belum ada
-private val VyloraSortIcon: ImageVector =
-    ImageVector
-        .Builder(
-            name = "VyloraSort",
-            defaultWidth = 24.dp,
-            defaultHeight = 24.dp,
-            viewportWidth = 24f,
-            viewportHeight = 24f,
-        ).path(fill = SolidColor(Color.Black)) {
-            moveTo(3f, 18f)
-            horizontalLineToRelative(6f)
-            verticalLineToRelative(-2f)
-            horizontalLineTo(3f)
-            close()
-            moveTo(3f, 6f)
-            verticalLineToRelative(2f)
-            horizontalLineToRelative(18f)
-            verticalLineTo(6f)
-            close()
-            moveTo(3f, 13f)
-            horizontalLineToRelative(12f)
-            verticalLineToRelative(-2f)
-            horizontalLineTo(3f)
-            close()
-        }.build()
 
 private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
     when (this) {
@@ -931,45 +956,34 @@ private fun AutoPlaylistItem(
     playlist: LibraryAutoPlaylist,
     isGridView: Boolean,
     artworkModifier: Modifier,
-    compact: Boolean = false,
 ) {
-    if (compact && !isGridView) {
-        // ukurannya disamakan dengan baris item biasa biar sejajar
+    if (!isGridView) {
+        // baris polos seperti daftar Koleksi: ikon, judul, panah
         Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().height(56.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                modifier =
-                    artworkModifier
-                        .size(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
+            Box(artworkModifier.size(48.dp), contentAlignment = Alignment.Center) {
                 Icon(
                     imageVector = playlist.icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(26.dp),
                 )
             }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    playlist.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    playlist.subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                playlist.title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                MetrolistIcons.Outlined.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         return
     }
@@ -1449,3 +1463,53 @@ private fun libraryAddCard(filter: LibraryFilter): LibraryAutoPlaylist =
         LibraryFilter.ALBUMS -> LibraryAutoPlaylist("add_album", "Tambahkan album", "Temukan album favoritmu", MetrolistIcons.Filled.Add)
         LibraryFilter.PODCASTS -> LibraryAutoPlaylist("add_podcast", "Tambahkan podcast", "Jelajahi podcast", MetrolistIcons.Filled.Add)
     }
+
+@Composable
+private fun LibraryTabs(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+) {
+    val density = LocalDensity.current
+    val positions = remember { mutableStateMapOf<Int, Pair<Float, Float>>() }
+    val target = positions[selectedIndex]
+    // garis bawah langsung loncat ke tab awal, baru setelah itu bergeser halus
+    var animate by remember { mutableStateOf(false) }
+    LaunchedEffect(target != null) { if (target != null) animate = true }
+    val spec = if (animate) tween<Dp>(260) else snap()
+    val lineX by animateDpAsState(with(density) { (target?.first ?: 0f).toDp() }, spec, label = "tabX")
+    val lineWidth by animateDpAsState(with(density) { (target?.second ?: 0f).toDp() }, spec, label = "tabWidth")
+    Box(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+            labels.forEachIndexed { index, label ->
+                val selected = index == selectedIndex
+                Text(
+                    label,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .onGloballyPositioned { positions[index] = it.positionInParent().x to it.size.width.toFloat() }
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Tab,
+                            ) { onSelect(index) }
+                            .padding(top = 8.dp, bottom = 12.dp),
+                )
+            }
+        }
+        if (target != null) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(x = lineX)
+                    .width(lineWidth)
+                    .height(3.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+        }
+    }
+}
