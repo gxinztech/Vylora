@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.VyloraPodcast
 import org.jetbrains.compose.resources.painterResource
 
 const val AUTO_PLAYLIST_ICON_PREFIX = "auto_playlist_icon_"
@@ -72,7 +73,7 @@ private fun autoPlaylistIconStyle(iconIdentifier: String?): Triple<ImageVector, 
         }
 
         "auto_playlist_icon_podcasts" -> {
-            Triple(MetrolistIcons.Outlined.Podcasts, colorScheme.onTertiaryContainer, colorScheme.tertiaryContainer)
+            Triple(VyloraPodcast, colorScheme.onTertiaryContainer, colorScheme.tertiaryContainer)
         }
 
         AUTO_PLAYLIST_ICON_DOWNLOADED -> {

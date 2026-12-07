@@ -136,8 +136,8 @@ fun ExpressiveMiniPlayer(
     val buttons = settings.expressiveMiniPlayerButtons
     val haptics = rememberMetrolistHaptics()
     val scheme = MaterialTheme.colorScheme
-    val containerColor = scheme.primaryContainer.copy(alpha = 0.72f)
-    val onContainer = scheme.onPrimaryContainer
+    val containerColor = scheme.surface.copy(alpha = 0f)
+    val onContainer = scheme.onSurface
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
@@ -208,6 +208,7 @@ fun ExpressiveMiniPlayer(
         onClick = onExpand,
         cornerRadius = ExpressiveMiniPlayerCornerRadius,
         expressive = true,
+        glass = true,
         color = containerColor,
         elevation = 0.dp,
         border = GlassBorder,

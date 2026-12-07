@@ -93,6 +93,8 @@ import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.VyloraEpisodeList
+import com.metrolist.shared.ui.icons.VyloraPodcast
 import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -219,7 +221,7 @@ fun PodcastLibraryScreen(
                         type = "podcasts",
                         title = stringResource(Res.string.new_episodes),
                         subtitle = stringResource(Res.string.auto_playlist),
-                        icon = MetrolistIcons.Outlined.Podcasts,
+                        icon = VyloraEpisodeList,
                         onClick = { onNavigateToAutoPlaylist("podcasts") },
                     )
                 }
@@ -228,7 +230,7 @@ fun PodcastLibraryScreen(
                         type = "SE",
                         title = stringResource(Res.string.episodes_for_later),
                         subtitle = stringResource(Res.string.auto_playlist),
-                        icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                        icon = VyloraEpisodeList,
                         onClick = { onNavigateToAutoPlaylist("SE") },
                     )
                 }
@@ -430,7 +432,7 @@ private fun PodcastShowRow(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    MetrolistIcons.Outlined.Podcasts,
+                    VyloraPodcast,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.size(28.dp),

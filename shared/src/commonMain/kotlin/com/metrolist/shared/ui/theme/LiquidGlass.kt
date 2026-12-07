@@ -5,13 +5,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+
+// Satu state buat seluruh app: konten halaman jadi sumber blur, bar bawah dan mini player yang memburamkannya
+val GlassHazeState = HazeState()
+
+val LocalGlassHaze = staticCompositionLocalOf { GlassHazeState }
 
 // Tepi kaca: terang di sudut kiri atas, hampir hilang di tengah, terang tipis lagi di kanan bawah
 private val GlassEdgeBrush =
@@ -21,15 +30,22 @@ private val GlassEdgeBrush =
 
 val GlassBorder = BorderStroke(1.dp, GlassEdgeBrush)
 
-/** Permukaan kaca: dasar ungu tembus pandang, kilau di bagian atas, dan tepi bercahaya. */
+/** Tandai konten ini sebagai bahan yang diburamkan oleh permukaan kaca. */
 @Composable
-fun Modifier.liquidGlass(shape: Shape): Modifier {
-    val scheme = MaterialTheme.colorScheme
+fun Modifier.glassSource(): Modifier = hazeSource(LocalGlassHaze.current)
+
+/** Isi kaca: blur isi di belakangnya, tint netral tipis, dan kilau di bagian atas. */
+@Composable
+fun Modifier.glassBackdrop(): Modifier {
+    val surface = MaterialTheme.colorScheme.surface
     return this
-        .clip(shape)
-        .background(scheme.surfaceContainerHigh.copy(alpha = 0.6f))
-        .background(Brush.verticalGradient(listOf(scheme.primary.copy(alpha = 0.26f), scheme.primary.copy(alpha = 0.08f))))
-        .drawBehind {
-            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), endY = size.height * 0.5f))
-        }.border(GlassBorder, shape)
+        .hazeEffect(LocalGlassHaze.current) {
+            blurRadius = 28.dp
+            noiseFactor = 0.03f
+            backgroundColor = surface
+            tints = listOf(HazeTint(surface.copy(alpha = 0.3f)))
+        }.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent)))
 }
+
+@Composable
+fun Modifier.liquidGlass(shape: Shape): Modifier = this.clip(shape).glassBackdrop().border(GlassBorder, shape)

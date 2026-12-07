@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.components
 import androidx.compose.animation.core.TargetBasedAnimation
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Surface
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
+import com.metrolist.shared.ui.theme.glassBackdrop
 import com.metrolist.shared.ui.utils.settled
 
 internal val LocalPlayerSheetContainer = staticCompositionLocalOf<PlayerSheetContainerState?> { null }
@@ -46,6 +48,7 @@ internal data class PlayerSheetContainerStyle(
     val expressive: Boolean,
     val elevation: Dp,
     val border: BorderStroke?,
+    val glass: Boolean = false,
 ) {
     fun shape(progress: Float): Shape {
         val clamped = progress.coerceIn(0f, 1f)
@@ -71,13 +74,14 @@ fun PlayerSheetSurface(
     elevation: Dp,
     border: BorderStroke? = null,
     expressive: Boolean = false,
+    glass: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val container = LocalPlayerSheetContainer.current
     val style =
-        remember(color, cornerRadius, expressive, elevation, border) {
-            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border)
+        remember(color, cornerRadius, expressive, elevation, border, glass) {
+            PlayerSheetContainerStyle(color, cornerRadius, expressive, elevation, border, glass)
         }
     SideEffect { container?.style = style }
     val shape = remember(style) { style.shape(0f) }
@@ -100,6 +104,17 @@ fun PlayerSheetSurface(
     val surfaceColor = if (container == null) color else Color.Transparent
     val surfaceElevation = if (container == null) elevation else 0.dp
     val surfaceBorder = if (container == null) border else null
+    val surfaceContent: @Composable () -> Unit =
+        if (glass) {
+            {
+                Box {
+                    Box(Modifier.matchParentSize().glassBackdrop())
+                    content()
+                }
+            }
+        } else {
+            content
+        }
     if (onClick == null) {
         Surface(
             modifier = surfaceModifier,
@@ -107,7 +122,7 @@ fun PlayerSheetSurface(
             color = surfaceColor,
             shadowElevation = surfaceElevation,
             border = surfaceBorder,
-            content = content,
+            content = surfaceContent,
         )
     } else {
         Surface(
@@ -117,7 +132,7 @@ fun PlayerSheetSurface(
             color = surfaceColor,
             shadowElevation = surfaceElevation,
             border = surfaceBorder,
-            content = content,
+            content = surfaceContent,
         )
     }
 }

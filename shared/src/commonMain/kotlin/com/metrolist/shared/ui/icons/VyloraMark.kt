@@ -109,3 +109,69 @@ val VyloraArrowDown: ImageVector by lazy {
             }
         }.build()
 }
+
+/** Ikon podcast (garis): titik siaran dengan gelombang di kiri dan kanan, plus gagang di bawah. */
+val VyloraPodcast: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "VyloraPodcast",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+            ) {
+                moveTo(10.4f, 12.2f)
+                arcToRelative(1.6f, 1.6f, 0f, true, true, 3.2f, 0f)
+                arcToRelative(1.6f, 1.6f, 0f, true, true, -3.2f, 0f)
+                moveTo(12f, 13.8f)
+                lineTo(12f, 20f)
+                moveTo(9f, 20f)
+                lineTo(15f, 20f)
+                moveTo(8.9f, 9.1f)
+                arcTo(4.4f, 4.4f, 0f, false, false, 8.9f, 15.3f)
+                moveTo(15.1f, 9.1f)
+                arcTo(4.4f, 4.4f, 0f, false, true, 15.1f, 15.3f)
+                moveTo(6.6f, 6.8f)
+                arcTo(7.6f, 7.6f, 0f, false, false, 6.6f, 17.6f)
+                moveTo(17.4f, 6.8f)
+                arcTo(7.6f, 7.6f, 0f, false, true, 17.4f, 17.6f)
+            }
+        }.build()
+}
+
+/** Ikon daftar episode: tiga baris dengan titik di kiri, seperti di tampilan referensi. */
+val VyloraEpisodeList: ImageVector by lazy {
+    ImageVector
+        .Builder(
+            name = "VyloraEpisodeList",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+            ) {
+                moveTo(4f, 7f)
+                lineTo(4.01f, 7f)
+                moveTo(4f, 12f)
+                lineTo(4.01f, 12f)
+                moveTo(4f, 17f)
+                lineTo(4.01f, 17f)
+                moveTo(9f, 7f)
+                lineTo(20f, 7f)
+                moveTo(9f, 12f)
+                lineTo(20f, 12f)
+                moveTo(9f, 17f)
+                lineTo(20f, 17f)
+            }
+        }.build()
+}
