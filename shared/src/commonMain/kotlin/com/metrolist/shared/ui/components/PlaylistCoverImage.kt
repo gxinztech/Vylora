@@ -29,11 +29,10 @@ fun PlaylistCoverImage(
 }
 
 // ikon sampul kosong disesuaikan jenisnya: podcast pakai ikon podcast, sisanya pensil
-fun coverGlyphFor(id: String?): ImageVector =
-    when {
-        id.isPodcastBrowseId() -> VyloraPodcast
-        else -> VyloraPencil
-    }
+fun coverGlyphFor(id: String?): ImageVector {
+    val bare = id?.removePrefix("auto:")?.removePrefix("VL")
+    return if (id.isPodcastBrowseId() || bare == "SE" || bare == "podcasts") VyloraPodcast else VyloraPencil
+}
 
 @Composable
 fun PlaylistCoverImage(

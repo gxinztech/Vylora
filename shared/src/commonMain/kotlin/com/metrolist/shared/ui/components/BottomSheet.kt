@@ -219,6 +219,14 @@ fun BottomSheet(
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
     val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
     val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
+    // Mode kaca: isi player sudah kelihatan sejak awal gerakan menutup, supaya efek miring dan menciutnya terlihat.
+    val glassMotion = container?.style?.glass == true
+    val expandedAlphaOf: (Float) -> Float =
+        if (glassMotion) {
+            { progress -> ((progress - 0.1f) / 0.6f).coerceIn(0f, 1f) }
+        } else {
+            expandedAlpha
+        }
     val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
 
     val fadeStrategy = CompositingStrategy.Auto
@@ -393,7 +401,7 @@ fun BottomSheet(
                         .layout { measurable, constraints ->
                             val placeable = measurable.measure(constraints)
                             layout(placeable.width, placeable.height) {
-                                if (!state.isCollapsed && !state.isDismissed && expandedAlpha(state.progress) > 0f) {
+                                if (!state.isCollapsed && !state.isDismissed && expandedAlphaOf(state.progress) > 0f) {
                                     placeable.placeRelative(0, 0)
                                 }
                             }
@@ -405,7 +413,7 @@ fun BottomSheet(
                         .graphicsLayer {
                             compositingStrategy =
                                 if (state.progress > 0f && state.progress < 1f) CompositingStrategy.Offscreen else fadeStrategy
-                            alpha = expandedAlpha(state.progress).coerceIn(0f, 1f)
+                            alpha = expandedAlphaOf(state.progress).coerceIn(0f, 1f)
                             val collapse = 1f - state.progress.coerceIn(0f, 1f)
                             if (collapse > 0f && collapse < 1f) {
                                 // Pemain menciut dan miring ke arah mini player, bukan cuma terpotong.
@@ -479,8 +487,8 @@ fun BottomSheet(
     }
 }
 
-private const val PlayerCollapseTilt = 16f
-private const val PlayerCollapseShrink = 0.45f
+private const val PlayerCollapseTilt = 20f
+private const val PlayerCollapseShrink = 0.5f
 
 @Stable
 class BottomSheetState(
