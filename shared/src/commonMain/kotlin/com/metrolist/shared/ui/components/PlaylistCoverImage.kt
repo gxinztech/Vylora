@@ -1,16 +1,19 @@
 package com.metrolist.shared.ui.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.icons.vyloraPencil
+import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.VyloraPencil
 
 @Composable
 fun PlaylistCoverImage(
@@ -20,8 +23,16 @@ fun PlaylistCoverImage(
     PlaylistCoverImage(
         url = libraryArtwork(playlist.id, playlist.thumbnail, playlist.customThumbnail),
         modifier = modifier,
+        glyph = coverGlyphFor(playlist.id),
     )
 }
+
+// ikon sampul kosong disesuaikan jenisnya: podcast pakai ikon podcast, sisanya pensil
+private fun coverGlyphFor(id: String?): ImageVector =
+    when {
+        id?.startsWith("MPSP") == true -> MetrolistIcons.Outlined.Podcasts
+        else -> VyloraPencil
+    }
 
 @Composable
 fun PlaylistCoverImage(
@@ -29,26 +40,30 @@ fun PlaylistCoverImage(
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
     previewUrl: String? = null,
+    glyph: ImageVector = VyloraPencil,
 ) {
-    val tint = MaterialTheme.colorScheme.onSecondaryContainer
-    val placeholder = rememberVectorPainter(remember(tint) { vyloraPencil(tint) })
-    val coverModifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer)
-    if (url.isAutoPlaylistIcon()) {
-        AutoPlaylistThumbnail(url, coverModifier)
-    } else if (!url.isNullOrBlank()) {
-        AsyncImage(
-            url = url,
-            modifier = coverModifier,
-            contentScale = contentScale,
-            error = placeholder,
-            previewUrl = previewUrl,
-        )
-    } else {
-        Image(
-            painter = placeholder,
-            contentDescription = null,
-            modifier = coverModifier,
-            contentScale = contentScale,
-        )
+    Box(
+        modifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (url.isAutoPlaylistIcon()) {
+            AutoPlaylistThumbnail(url, Modifier.fillMaxSize())
+        } else {
+            // ikon ada di bawah gambar: kelihatan saat gambar kosong, lagi dimuat, atau gagal dimuat
+            Icon(
+                glyph,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.fillMaxSize(0.42f),
+            )
+            if (!url.isNullOrBlank()) {
+                AsyncImage(
+                    url = url,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale,
+                    previewUrl = previewUrl,
+                )
+            }
+        }
     }
 }

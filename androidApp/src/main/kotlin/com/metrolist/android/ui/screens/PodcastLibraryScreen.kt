@@ -425,12 +425,23 @@ private fun PodcastShowRow(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            AsyncImage(
-                model = podcast.thumbnailUrl,
-                contentDescription = podcast.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.size(64.dp).clip(gridCellShape()),
-            )
+            Box(
+                modifier = Modifier.size(64.dp).clip(gridCellShape()).background(MaterialTheme.colorScheme.secondaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    MetrolistIcons.Outlined.Podcasts,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(28.dp),
+                )
+                AsyncImage(
+                    model = podcast.thumbnailUrl,
+                    contentDescription = podcast.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
             Column(Modifier.weight(1f)) {
                 Text(
                     podcast.title,
