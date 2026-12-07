@@ -1,5 +1,10 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
@@ -9,10 +14,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -31,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.chip_content_description
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.carouselScroll
 import org.jetbrains.compose.resources.stringResource
@@ -51,6 +61,7 @@ fun <T> ChipShelf(
     selectionRequired: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp),
     leadingContent: (@Composable () -> Unit)? = null,
+    showClearButton: Boolean = false,
     scrollState: ScrollState = rememberScrollState(),
 ) {
     Row(
@@ -64,35 +75,59 @@ fun <T> ChipShelf(
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)
                 .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        leadingContent?.invoke()
-        pinnedLabel?.let { text ->
-            ShelfChip(
-                text = text,
-                selected = true,
-                onClick = onPinnedClick,
-            )
+        if (showClearButton) {
+            AnimatedVisibility(
+                visible = selectedOption != null,
+                enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
+                exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
+            ) {
+                // jarak 8.dp ikut dianimasikan; kalau lewat spacedBy, jaraknya tetap ada saat tombol hilang
+                FilledIconButton(
+                    onClick = { onSelectionChange(null) },
+                    modifier = Modifier.padding(end = 8.dp).size(ButtonDefaults.ExtraSmallContainerHeight),
+                    colors =
+                        IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                ) {
+                    Icon(MetrolistIcons.Outlined.Close, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
         }
-        allLabel?.let { text ->
-            ShelfChip(
-                text = text,
-                selected = selectedOption == null,
-                onClick = { onSelectionChange(null) },
-            )
-        }
-        options.forEach { option ->
-            val selected = selectedOption == option
-            ShelfChip(
-                text = label(option),
-                selected = selected,
-                onClick = {
-                    onSelectionChange(
-                        if (selected && !selectionRequired) null else option,
-                    )
-                },
-            )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leadingContent?.invoke()
+            pinnedLabel?.let { text ->
+                ShelfChip(
+                    text = text,
+                    selected = true,
+                    onClick = onPinnedClick,
+                )
+            }
+            allLabel?.let { text ->
+                ShelfChip(
+                    text = text,
+                    selected = selectedOption == null,
+                    onClick = { onSelectionChange(null) },
+                )
+            }
+            options.forEach { option ->
+                val selected = selectedOption == option
+                ShelfChip(
+                    text = label(option),
+                    selected = selected,
+                    onClick = {
+                        onSelectionChange(
+                            if (selected && !selectionRequired) null else option,
+                        )
+                    },
+                )
+            }
         }
     }
 }

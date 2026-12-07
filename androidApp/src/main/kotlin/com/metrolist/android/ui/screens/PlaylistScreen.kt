@@ -10,7 +10,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -109,7 +108,6 @@ import com.metrolist.shared.generated.resources.edit_playlist
 import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
-import com.metrolist.shared.generated.resources.logo
 import com.metrolist.shared.generated.resources.more
 import com.metrolist.shared.generated.resources.no_new_playlist_suggestions
 import com.metrolist.shared.generated.resources.playlist_cover_update_failed
@@ -179,7 +177,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getPluralString
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -1162,14 +1159,12 @@ fun PlaylistScreen(
                                             .clip(RoundedCornerShape(12.dp)),
                                 )
                             } else {
-                                Image(
-                                    painterResource(Res.drawable.logo),
-                                    contentDescription = null,
+                                PlaylistCoverImage(
+                                    url = null,
                                     modifier =
                                         Modifier
                                             .size(72.dp)
                                             .clip(RoundedCornerShape(12.dp)),
-                                    contentScale = ContentScale.Crop,
                                 )
                             }
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

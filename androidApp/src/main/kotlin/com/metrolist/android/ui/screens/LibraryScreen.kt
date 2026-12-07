@@ -239,7 +239,7 @@ fun LibraryScreen(
                     }
 
                     LibraryFilterType.TRACKS -> {
-                        LibraryFilter.TRACKS
+                        null
                     }
 
                     LibraryFilterType.PLAYLISTS -> {

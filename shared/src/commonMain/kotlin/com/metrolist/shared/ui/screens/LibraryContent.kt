@@ -15,6 +15,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -388,7 +389,11 @@ fun LibraryContent(
     }
     val visibleAutoPlaylists =
         remember(autoPlaylists, hiddenItemKeys, effectiveFilter, contentFilterVersion) {
-            if (effectiveFilter != null) {
+            if (effectiveFilter == LibraryFilter.PLAYLISTS) {
+                autoPlaylists.filter {
+                    it.type == "liked" && HiddenLibraryItemKey(HiddenLibraryItemType.AUTO, it.type) !in hiddenItemKeys
+                }
+            } else if (effectiveFilter != null) {
                 emptyList()
             } else {
                 autoPlaylists.filterNot {
@@ -424,7 +429,7 @@ fun LibraryContent(
         // filter tertentu: kalau sudah ada isi, kartu "Tambahkan ..." muncul di atas daftar
         val autoCards =
             if (effectiveFilter != null && searchQuery.isBlank() && !showsLikedAlbums && searchedItems.isNotEmpty()) {
-                listOf(libraryAddCard(effectiveFilter))
+                searchedAutoPlaylists + libraryAddCard(effectiveFilter)
             } else {
                 searchedAutoPlaylists
             }
@@ -568,30 +573,38 @@ fun LibraryContent(
                             span = { GridItemSpan(if (isGridView) 1 else maxLineSpan) },
                         ) { index ->
                             val playlist = autoCards[index]
+                            val compact = effectiveFilter != null
+                            val onCardClick = {
+                                if (playlist.type == "add_playlist") {
+                                    onEmptyAction(LibraryFilter.PLAYLISTS)
+                                } else {
+                                    onAutoPlaylistClick(playlist.type)
+                                }
+                            }
                             Box(Modifier.animateItem()) {
-                                itemContainer(
-                                    HiddenLibraryItem(
-                                        HiddenLibraryItemType.AUTO,
-                                        playlist.type,
-                                        playlist.title,
-                                        subtitle = playlist.subtitle,
-                                    ),
-                                    null,
-                                    isGridView,
-                                    {
-                                        if (playlist.type == "add_playlist") {
-                                            onEmptyAction(LibraryFilter.PLAYLISTS)
-                                        } else {
-                                            onAutoPlaylistClick(playlist.type)
-                                        }
-                                    },
-                                ) {
-                                    AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"))
+                                if (compact && playlist.type.startsWith("add_")) {
+                                    Box(Modifier.clip(RoundedCornerShape(16.dp)).clickable(onClick = onCardClick)) {
+                                        AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"), compact = true)
+                                    }
+                                } else {
+                                    itemContainer(
+                                        HiddenLibraryItem(
+                                            HiddenLibraryItemType.AUTO,
+                                            playlist.type,
+                                            playlist.title,
+                                            subtitle = playlist.subtitle,
+                                        ),
+                                        null,
+                                        isGridView,
+                                        onCardClick,
+                                    ) {
+                                        AutoPlaylistItem(playlist, isGridView, sharedArtwork("auto_${playlist.type}"), compact = compact)
+                                    }
                                 }
                                 if (playlist.type == "add_playlist") emptyActionPopup(LibraryFilter.PLAYLISTS)
                             }
                         }
-                        if (searchedItems.isEmpty() && autoCards.isEmpty() && !error) {
+                        if (searchedItems.isEmpty() && (autoCards.isEmpty() || effectiveFilter != null) && !error) {
                             item(key = "library_empty", contentType = "status", span = { GridItemSpan(maxLineSpan) }) {
                                 Box(Modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
                                     if (isLoading) {
@@ -754,12 +767,16 @@ private fun LibraryHeader(
     val ascending = sorting.direction == SortDirection.ASCENDING
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipShelf(
-            options = LibraryFilter.entries.filterNot { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts },
+            options =
+                LibraryFilter.entries.filterNot {
+                    it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts)
+                },
             selectedOption = selectedFilter,
             onSelectionChange = onFilterChange,
             label = { text.filterLabels.getValue(it) },
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
+            showClearButton = true,
         )
         if (selectedFilter == LibraryFilter.ALBUMS) {
             ChipShelf(
@@ -914,7 +931,48 @@ private fun AutoPlaylistItem(
     playlist: LibraryAutoPlaylist,
     isGridView: Boolean,
     artworkModifier: Modifier,
+    compact: Boolean = false,
 ) {
+    if (compact && !isGridView) {
+        // ukurannya disamakan dengan baris item biasa biar sejajar
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier =
+                    artworkModifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = playlist.icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    playlist.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    playlist.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        return
+    }
     val shape = RoundedCornerShape(28.dp)
     val iconBox: @Composable (Modifier) -> Unit = { boxModifier ->
         Box(

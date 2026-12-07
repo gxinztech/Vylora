@@ -56,3 +56,32 @@ private fun PathBuilder.bar(
     moveTo(x, top)
     verticalLineTo(bottom)
 }
+
+/** Pensil garis buat sampul bawaan playlist, dibuat kecil di tengah supaya ada ruang kosong di sekelilingnya. */
+fun vyloraPencil(tint: Color): ImageVector =
+    ImageVector
+        .Builder(
+            name = "VyloraPencil",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            group(scaleX = 0.5f, scaleY = 0.5f, pivotX = 12f, pivotY = 12f) {
+                path(
+                    stroke = SolidColor(tint),
+                    strokeLineWidth = 2.6f,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = androidx.compose.ui.graphics.StrokeJoin.Round,
+                ) {
+                    moveTo(4f, 20f)
+                    horizontalLineToRelative(4f)
+                    lineToRelative(10.5f, -10.5f)
+                    arcToRelative(2.828f, 2.828f, 0f, true, false, -4f, -4f)
+                    lineToRelative(-10.5f, 10.5f)
+                    verticalLineToRelative(4f)
+                    moveTo(13.5f, 6.5f)
+                    lineToRelative(4f, 4f)
+                }
+            }
+        }.build()
