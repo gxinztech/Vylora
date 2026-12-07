@@ -117,28 +117,6 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight).liquidGlass(CircleShape),
-            shape = CircleShape,
-            color = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) {
-            Row(
-                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                pillItems.forEach { item ->
-                    FloatingNavigationItem(
-                        item = item,
-                        selected = item.key == selectedKey,
-                        onClick = { onSelect(item.key) },
-                        modifier = itemModifier(item.key),
-                    )
-                }
-            }
-        }
-
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
             val content by animateColorAsState(
@@ -156,6 +134,28 @@ private fun <T> FloatingNavigationBar(
                     Icon(
                         imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
                         contentDescription = separateItem.label,
+                    )
+                }
+            }
+        }
+
+        Surface(
+            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight).liquidGlass(CircleShape),
+            shape = CircleShape,
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            Row(
+                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                pillItems.forEach { item ->
+                    FloatingNavigationItem(
+                        item = item,
+                        selected = item.key == selectedKey,
+                        onClick = { onSelect(item.key) },
+                        modifier = itemModifier(item.key),
                     )
                 }
             }

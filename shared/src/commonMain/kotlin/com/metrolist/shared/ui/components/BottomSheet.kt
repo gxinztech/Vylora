@@ -50,6 +50,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -75,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.player.LocalPlayerArtworkHandoff
 import com.metrolist.shared.ui.player.PlayerArtworkHandoff
+import com.metrolist.shared.ui.theme.glassBackdrop
 import com.metrolist.shared.ui.theme.uiEnhanced
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -343,7 +345,13 @@ fun BottomSheet(
                     shadowElevation = if (style != null) style.elevation.toPx() * (1f - state.progress.coerceIn(0f, 0.5f) * 2f) else 0f
                     clip = true
                 }.onGloballyPositioned { container?.coordinates = it }
-                .drawWithContent {
+                .then(
+                    if (container?.style?.glass == true && !state.isCollapsed && !state.isSettledExpanded) {
+                        Modifier.glassBackdrop()
+                    } else {
+                        Modifier
+                    },
+                ).drawWithContent {
                     val style = container?.style
                     val bounds = container?.bounds
                     val progress = state.progress.coerceIn(0f, 1f)
@@ -362,7 +370,7 @@ fun BottomSheet(
                             when {
                                 style == null -> expandedColor
                                 // Kaca harus sudah padat sebelum sheet penuh, supaya isi di belakang tidak tembus.
-                                style.glass -> lerp(style.color, expandedColor, (progress * 3f).coerceAtMost(1f))
+                                style.glass -> lerp(style.color, expandedColor, progress)
                                 else -> lerp(style.color.copy(alpha = 1f), expandedColor, progress)
                             }
                         drawOutline(outline, color)
@@ -398,6 +406,15 @@ fun BottomSheet(
                             compositingStrategy =
                                 if (state.progress > 0f && state.progress < 1f) CompositingStrategy.Offscreen else fadeStrategy
                             alpha = expandedAlpha(state.progress).coerceIn(0f, 1f)
+                            val collapse = 1f - state.progress.coerceIn(0f, 1f)
+                            if (collapse > 0f && collapse < 1f) {
+                                // Pemain menciut dan miring ke arah mini player, bukan cuma terpotong.
+                                transformOrigin = TransformOrigin(0.15f, 0.9f)
+                                rotationZ = PlayerCollapseTilt * collapse
+                                val scale = 1f - PlayerCollapseShrink * collapse
+                                scaleX = scale
+                                scaleY = scale
+                            }
                             if (backProgress != null) {
                                 applySheetBackTransform(backProgress.value, (state.expandedBound - state.value).toPx().coerceAtLeast(0f))
                             }
@@ -461,6 +478,9 @@ fun BottomSheet(
         }
     }
 }
+
+private const val PlayerCollapseTilt = 16f
+private const val PlayerCollapseShrink = 0.45f
 
 @Stable
 class BottomSheetState(

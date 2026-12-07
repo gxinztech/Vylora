@@ -169,6 +169,7 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.icons.VyloraMark
+import com.metrolist.shared.ui.icons.VyloraPodcast
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -1158,7 +1159,7 @@ private fun LibraryItem(
                     (item as? PlaylistItem)?.let { libraryArtwork(it.id, it.thumbnail, it.customThumbnail) } ?: item.displayThumbnailUrl,
                 localArtwork = localArtwork,
                 isPlaylistArtwork = item is PlaylistItem,
-                icon = null,
+                icon = if (item.isPodcast) VyloraPodcast else null,
                 artistId = artistId,
                 artworkModifier = artworkModifier,
                 artworkOverlay = artworkOverlay,
@@ -1186,7 +1187,7 @@ private fun LibraryItem(
                         } ?: item.displayThumbnailUrl,
                     localArtwork = localArtwork,
                     isPlaylistArtwork = item is PlaylistItem,
-                    icon = null,
+                    icon = if (item.isPodcast) VyloraPodcast else null,
                     artistId = artistId,
                     artworkModifier = artworkModifier,
                     artworkOverlay = artworkOverlay,

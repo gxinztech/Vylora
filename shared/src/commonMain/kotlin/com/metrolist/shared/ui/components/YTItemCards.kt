@@ -115,6 +115,7 @@ import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.VyloraPencil
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AlbumArtworkSource
@@ -1227,7 +1228,7 @@ fun Artwork(
                 } else if (localArtwork != null) {
                     LocalPlaylistArtwork(localArtwork, Modifier.fillMaxSize(), fallbackUrl = thumbnail)
                 } else if (isPlaylistArtwork) {
-                    PlaylistCoverImage(thumbnail, Modifier.fillMaxSize())
+                    PlaylistCoverImage(thumbnail, Modifier.fillMaxSize(), glyph = icon ?: VyloraPencil)
                 } else if (thumbnail != null) {
                     AsyncImage(thumbnail, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else if (icon != null) {

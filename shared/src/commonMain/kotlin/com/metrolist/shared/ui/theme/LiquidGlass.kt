@@ -40,11 +40,11 @@ fun Modifier.glassBackdrop(): Modifier {
     val surface = MaterialTheme.colorScheme.surface
     return this
         .hazeEffect(LocalGlassHaze.current) {
-            blurRadius = 28.dp
-            noiseFactor = 0.03f
+            blurRadius = 16.dp
+            noiseFactor = 0.015f
             backgroundColor = surface
-            tints = listOf(HazeTint(surface.copy(alpha = 0.3f)))
-        }.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent)))
+            tints = listOf(HazeTint(surface.copy(alpha = 0.1f)))
+        }.background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent)))
 }
 
 @Composable

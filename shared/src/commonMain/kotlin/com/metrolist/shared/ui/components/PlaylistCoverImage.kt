@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.isPodcastBrowseId
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.VyloraPencil
 import com.metrolist.shared.ui.icons.VyloraPodcast
@@ -28,9 +29,9 @@ fun PlaylistCoverImage(
 }
 
 // ikon sampul kosong disesuaikan jenisnya: podcast pakai ikon podcast, sisanya pensil
-private fun coverGlyphFor(id: String?): ImageVector =
+fun coverGlyphFor(id: String?): ImageVector =
     when {
-        id?.startsWith("MPSP") == true -> VyloraPodcast
+        id.isPodcastBrowseId() -> VyloraPodcast
         else -> VyloraPencil
     }
 
