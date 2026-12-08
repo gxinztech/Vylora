@@ -327,8 +327,9 @@ fun BottomSheet(
                             .coerceAtLeast(0f)
                     translationY = y
                     if (morphCollapsedContainer) {
-                        // Seluruh kartu player miring dan menciut sebentar saat dibuka atau ditutup, puncaknya di tengah gerakan.
-                        val bell = sin(PI.toFloat() * state.progress.coerceIn(0f, 1f))
+                        // Kartu turun dulu, baru mulai miring dan menciut; puncaknya sekitar 60% perjalanan menutup.
+                        val travelled = (1f - state.progress.coerceIn(0f, 1f) - PlayerSheetTiltDelay) / (1f - PlayerSheetTiltDelay)
+                        val bell = sin(PI.toFloat() * travelled.coerceIn(0f, 1f))
                         transformOrigin = TransformOrigin(0.5f, 0.85f)
                         rotationZ = PlayerSheetTilt * bell
                         val scale = 1f - PlayerSheetShrink * bell
@@ -483,6 +484,7 @@ fun BottomSheet(
 }
 
 private const val PlayerSheetTilt = 18f
+private const val PlayerSheetTiltDelay = 0.2f
 private const val PlayerSheetShrink = 0.14f
 private val PlayerSheetShift = 36.dp
 
