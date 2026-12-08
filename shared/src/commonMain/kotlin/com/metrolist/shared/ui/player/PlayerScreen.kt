@@ -251,6 +251,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.liquidGlass
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1241,6 +1242,9 @@ fun PlayerScreen(
             val vyloraBleed =
                 !useLandscapeLayout && !isFullscreen && !showVideoSurface && !uiState.isLyricsVisible &&
                     playerType == PlayerType.MODERN && !usesFullscreenThumbnail && !usesCanvasThumbnail
+            val vyloraLyrics =
+                !useLandscapeLayout && !isFullscreen && !showVideoSurface && uiState.isLyricsVisible &&
+                    playerType == PlayerType.MODERN && !usesFullscreenThumbnail && !usesCanvasThumbnail
             val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             val statusBarTopPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
             val displayCutoutTopPadding = WindowInsets.displayCutout.asPaddingValues().calculateTopPadding()
@@ -1516,6 +1520,9 @@ fun PlayerScreen(
                                         foregroundColor = textBackgroundColor,
                                     )
                                 }
+                            }
+                            if (vyloraLyrics) {
+                                Box(Modifier.fillMaxSize().background(Color.Black))
                             }
                             if (!uiState.isLyricsVisible) {
                                 if (vyloraBleed && currentSong?.displayThumbnail != null) {
@@ -1813,6 +1820,24 @@ fun PlayerScreen(
                                     modifier = Modifier.weight(1f),
                                 ) { showLyrics ->
                                     if (showLyrics) {
+                                      Column(Modifier.fillMaxSize()) {
+                                        if (vyloraLyrics) {
+                                            VyloraLyricsHeader(
+                                                onClose = onClose,
+                                                onMenu = { showLyricsMenu = true },
+                                            )
+                                            Spacer(modifier = Modifier.height(12.dp))
+                                            VyloraLyricsSongCard(
+                                                artworkUrl = currentSong?.displayThumbnail,
+                                                title = currentSong?.title ?: stringResource(Res.string.unknown),
+                                                artists = currentSong?.artists,
+                                                onNavigateToArtist = onNavigateToArtist,
+                                                isLiked = isLiked,
+                                                onLikeClick = toggleDisplayedLike,
+                                            )
+                                            Spacer(modifier = Modifier.height(12.dp))
+                                        }
+                                        Box(Modifier.weight(1f)) {
                                         LyricsViewWithPosition(
                                             viewModel = viewModel,
                                             lyrics = uiState.lyrics,
@@ -1822,10 +1847,12 @@ fun PlayerScreen(
                                             timingOffsetMs = uiState.lyricsOffsetMs,
                                             onSeek = viewModel::seekToPosition,
                                             isLoading = uiState.isLyricsLoading,
-                                            textColor = textBackgroundColor,
+                                            textColor = if (vyloraLyrics) Color.White else textBackgroundColor,
                                             isCasting = castState.isConnected,
                                             isBuffering = castState.isBuffering,
                                         )
+                                        }
+                                      }
                                     } else {
                                         Column(
                                             modifier = Modifier.fillMaxSize(),
@@ -2092,8 +2119,10 @@ fun PlayerScreen(
                                                         shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                         colors =
                                                             IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                                                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                                containerColor =
+                                                                    if (vyloraBleed) Color.White.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surfaceVariant,
+                                                                contentColor =
+                                                                    if (vyloraBleed) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                                             ),
                                                         modifier =
                                                             Modifier
@@ -2402,6 +2431,7 @@ fun PlayerScreen(
 
                                 Spacer(modifier = Modifier.height(if (showLyricsOffsetEditor || compactPortraitHeight) 8.dp else 24.dp))
 
+                                if (!vyloraLyrics) {
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
@@ -2658,7 +2688,16 @@ fun PlayerScreen(
                                         }
                                     }
                                 }
+                                }
 
+                                Column(
+                                    modifier =
+                                        if (vyloraLyrics) {
+                                            Modifier.fillMaxWidth().liquidGlass(RoundedCornerShape(32.dp)).padding(16.dp)
+                                        } else {
+                                            Modifier
+                                        },
+                                ) {
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, _) -> !expanded || showControlsInFullscreen },
                                     enter = canvasControlsEnter,
@@ -2670,7 +2709,7 @@ fun PlayerScreen(
                                             viewModel = viewModel,
                                             duration = duration,
                                             isPlaying = isPlaying,
-                                            textBackgroundColor = if (vyloraBleed) Color.White else textBackgroundColor,
+                                            textBackgroundColor = if (vyloraBleed || vyloraLyrics) Color.White else textBackgroundColor,
                                             canSeek = !isListenTogetherGuest,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
@@ -2806,18 +2845,23 @@ fun PlayerScreen(
                                                         onSkipPrevious = viewModel::previous,
                                                         onTogglePlay = viewModel::togglePlayPause,
                                                         onSkipNext = viewModel::next,
-                                                        contentColor = if (vyloraBleed) Color.White else textBackgroundColor,
+                                                        contentColor = if (vyloraBleed || vyloraLyrics) Color.White else textBackgroundColor,
+                                                        showShuffleRepeat = !vyloraLyrics,
                                                     )
-                                                    Spacer(modifier = Modifier.height(8.dp))
-                                                    VyloraVolumeRow(
-                                                        volume = volume,
-                                                        onVolumeChange = { playerConnection?.setVolume(it) },
-                                                        contentColor = if (vyloraBleed) Color.White else textBackgroundColor,
-                                                    )
+                                                    if (!vyloraLyrics) {
+                                                        Spacer(modifier = Modifier.height(8.dp))
+                                                        VyloraVolumeRow(
+                                                            volume = volume,
+                                                            onVolumeChange = { playerConnection?.setVolume(it) },
+                                                            contentColor = if (vyloraBleed) Color.White else textBackgroundColor,
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
                                     }
+                                }
+
                                 }
 
                                 playerControlsTransition.AnimatedVisibility(

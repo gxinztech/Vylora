@@ -12,12 +12,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
@@ -29,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +42,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
+import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.lyrics
+import com.metrolist.shared.generated.resources.more_lyrics_options
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.now_playing
 import com.metrolist.shared.generated.resources.queue
@@ -53,6 +59,7 @@ import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.volume
+import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -157,15 +164,16 @@ internal fun VyloraTransportRow(
     onSkipNext: () -> Unit,
     contentColor: Color,
     modifier: Modifier = Modifier,
+    showShuffleRepeat: Boolean = true,
 ) {
     val haptics = rememberMetrolistHaptics()
     val dim = contentColor.copy(alpha = 0.55f)
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = if (showShuffleRepeat) Arrangement.SpaceBetween else Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BareIconButton(
+        if (showShuffleRepeat) BareIconButton(
             icon = MetrolistIcons.Rounded.Shuffle,
             description = stringResource(Res.string.shuffle),
             tint = if (isShuffleOn) contentColor else dim,
@@ -185,16 +193,28 @@ internal fun VyloraTransportRow(
                 onSkipPrevious()
             },
         )
-        Box(modifier = Modifier.size(72.dp), contentAlignment = Alignment.Center) {
+        Box(
+            modifier =
+                Modifier
+                    .size(82.dp)
+                    .clip(CircleShape)
+                    .background(Color.White)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        enabled = !isLoading,
+                        onClick = onTogglePlay,
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
             if (isLoading) {
-                CircularProgressIndicator(color = contentColor, strokeWidth = 3.dp, modifier = Modifier.size(40.dp))
+                CircularProgressIndicator(color = Color.Black, strokeWidth = 3.dp, modifier = Modifier.size(36.dp))
             } else {
-                BareIconButton(
-                    icon = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
-                    description = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
-                    tint = contentColor,
-                    iconSize = 64.dp,
-                    onClick = onTogglePlay,
+                Icon(
+                    imageVector = if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
+                    contentDescription = stringResource(if (isPlaying) Res.string.pause else Res.string.play),
+                    tint = Color.Black,
+                    modifier = Modifier.size(44.dp),
                 )
             }
         }
@@ -208,7 +228,7 @@ internal fun VyloraTransportRow(
                 onSkipNext()
             },
         )
-        BareIconButton(
+        if (showShuffleRepeat) BareIconButton(
             icon = if (repeatMode == 1) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat,
             description = stringResource(Res.string.repeat),
             tint = if (repeatMode != 0) contentColor else dim,
@@ -229,7 +249,11 @@ internal fun VyloraVolumeRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .liquidGlass(RoundedCornerShape(32.dp))
+                .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -259,15 +283,14 @@ internal fun VyloraVolumeRow(
     }
 }
 
-internal val VyloraBleedBlue = Color(0xFF5C8DC4)
-private val VyloraBleedBlueDeep = Color(0xFF4A78AE)
+internal val VyloraBleedBlue = Color.Black
 
 @Composable
 internal fun VyloraBleedBackground(
     artworkUrl: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(Brush.verticalGradient(listOf(VyloraBleedBlue, VyloraBleedBlueDeep)))) {
+    Box(modifier = modifier.fillMaxSize().background(Brush.verticalGradient(listOf(VyloraBleedBlue, VyloraBleedBlue)))) {
         Box(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.62f)) {
             AsyncImage(
                 url = artworkUrl,
@@ -295,7 +318,10 @@ internal fun VyloraPlayerHeader(
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = modifier.liquidGlass(RoundedCornerShape(24.dp)).padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             text = stringResource(Res.string.now_playing),
             style = MaterialTheme.typography.labelLarge,
@@ -331,45 +357,148 @@ internal fun VyloraBottomActions(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BareIconButton(
+        GlassAction(
             icon = MetrolistIcons.Default.Lyrics,
             description = stringResource(Res.string.lyrics),
             tint = if (isLyricsVisible) on else off,
-            iconSize = 24.dp,
             onClick = {
                 haptics.toggle(!isLyricsVisible)
                 onLyricsClick()
             },
         )
-        BareIconButton(
+        GlassAction(
             icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
             description = stringResource(Res.string.queue),
             tint = off,
-            iconSize = 24.dp,
             onClick = {
                 haptics.perform(HapticEvent.PRESS)
                 onQueueClick()
             },
         )
-        BareIconButton(
+        GlassAction(
             icon = MetrolistIcons.Default.Share,
             description = stringResource(Res.string.share),
             tint = off,
-            iconSize = 24.dp,
             onClick = {
                 haptics.perform(HapticEvent.PRESS)
                 onShareClick()
             },
         )
-        BareIconButton(
+        GlassAction(
             icon = MetrolistIcons.Default.Bedtime,
             description = stringResource(Res.string.sleep_timer),
             tint = if (isSleepTimerActive) on else off,
-            iconSize = 24.dp,
             onClick = {
                 haptics.perform(HapticEvent.PRESS)
                 onSleepTimerClick?.invoke()
             },
         )
+    }
+}
+
+@Composable
+private fun GlassAction(
+    icon: ImageVector,
+    description: String,
+    tint: Color,
+    onClick: () -> Unit,
+) {
+    GlassCircleButton(onClick = onClick, size = 56.dp) {
+        Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(24.dp))
+    }
+}
+
+@Composable
+internal fun VyloraLyricsHeader(
+    onClose: () -> Unit,
+    onMenu: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+        GlassCircleButton(onClick = onClose, size = 52.dp, modifier = Modifier.align(Alignment.CenterStart)) {
+            Icon(
+                imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                contentDescription = stringResource(Res.string.collapse),
+                tint = Color.White,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+        Text(
+            text = stringResource(Res.string.lyrics),
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            modifier = Modifier.liquidGlass(RoundedCornerShape(20.dp)).padding(horizontal = 20.dp, vertical = 8.dp),
+        )
+        GlassCircleButton(onClick = onMenu, size = 52.dp, modifier = Modifier.align(Alignment.CenterEnd)) {
+            Icon(
+                imageVector = MetrolistIcons.Default.MoreHoriz,
+                contentDescription = stringResource(Res.string.more_lyrics_options),
+                tint = Color.White,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun VyloraLyricsSongCard(
+    artworkUrl: String?,
+    title: String,
+    artists: List<ArtistTiny>?,
+    onNavigateToArtist: (String) -> Unit,
+    isLiked: Boolean,
+    onLikeClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().liquidGlass(RoundedCornerShape(28.dp)).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (artworkUrl != null) {
+            AsyncImage(
+                url = artworkUrl,
+                contentDescription = null,
+                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)),
+                contentScale = ContentScale.Crop,
+            )
+        }
+        Column(modifier = Modifier.weight(1f).padding(horizontal = 14.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            PlayerArtistLine(
+                artists = artists,
+                onNavigateToArtist = onNavigateToArtist,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.75f),
+                iterations = 0,
+            )
+        }
+        val haptics = rememberMetrolistHaptics()
+        Box(
+            modifier =
+                Modifier
+                    .size(44.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                    ) {
+                        haptics.toggle(!isLiked)
+                        onLikeClick()
+                    },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = if (isLiked) MetrolistIcons.Filled.Favorite else MetrolistIcons.Outlined.FavoriteBorder,
+                contentDescription = stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
+                tint = Color.White,
+                modifier = Modifier.size(24.dp),
+            )
+        }
     }
 }
