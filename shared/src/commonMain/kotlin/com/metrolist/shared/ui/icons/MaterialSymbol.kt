@@ -14,7 +14,8 @@ internal fun materialSymbol(
     fill: Color = Color.Black,
     defaultSize: Dp = 24.dp,
 ): ImageVector =
-    ImageVector
+    (if (fill == Color.Black) VyloraGlyphs.vector(name, autoMirror, defaultSize) else null)
+        ?: ImageVector
         .Builder(
             name = name,
             defaultWidth = defaultSize,

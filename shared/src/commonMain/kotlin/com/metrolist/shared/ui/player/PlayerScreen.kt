@@ -1201,6 +1201,14 @@ fun PlayerScreen(
             }
         }
 
+    // gradasi cover untuk mode kaca; kalau palet gradasi kosong pakai warna palet cover
+    val vyloraStops =
+        if (gradientColorStops.isNotEmpty()) {
+            gradientColorStops
+        } else {
+            arrayOf(0f to palette.primaryContainer, 0.5f to palette.tertiaryContainer, 1f to palette.surfaceContainer)
+        }
+
     val albumArtShape = RoundedCornerShape(PlayerArtworkCornerRadius)
     val smallAlbumArtShape = if (isTv) albumArtShape else ComponentShapes.SmallThumbnailShape
     val albumArtBoundsTransform =
@@ -1522,11 +1530,11 @@ fun PlayerScreen(
                                 }
                             }
                             if (vyloraLyrics) {
-                                Box(Modifier.fillMaxSize().background(Color.Black))
+                                VyloraGradientBackground(vyloraStops)
                             }
                             if (!uiState.isLyricsVisible) {
                                 if (vyloraBleed && currentSong?.displayThumbnail != null) {
-                                    VyloraBleedBackground(currentSong.displayThumbnail!!)
+                                    VyloraBleedBackground(currentSong.displayThumbnail!!, vyloraStops)
                                 }
                                 if (showFullscreenThumbnailBackground && currentSong?.displayThumbnail != null && !showVideoSurface) {
                                     FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
@@ -2693,7 +2701,7 @@ fun PlayerScreen(
                                 Column(
                                     modifier =
                                         if (vyloraLyrics) {
-                                            Modifier.fillMaxWidth().liquidGlass(RoundedCornerShape(32.dp)).padding(16.dp)
+                                            Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(Color.White.copy(alpha = 0.1f)).padding(16.dp)
                                         } else {
                                             Modifier
                                         },
@@ -2960,8 +2968,9 @@ fun PlayerScreen(
                                             contentColor = textBackgroundColor,
                                             modifier = Modifier.padding(bottom = navigationBarBottomPadding),
                                         )
-                                    } else if (vyloraBleed) {
+                                    } else if (vyloraBleed || vyloraLyrics) {
                                         VyloraBottomActions(
+                                            plain = vyloraLyrics,
                                             isLyricsVisible = uiState.isLyricsVisible,
                                             isSleepTimerActive = sleepTimerState.isActive,
                                             onLyricsClick = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },

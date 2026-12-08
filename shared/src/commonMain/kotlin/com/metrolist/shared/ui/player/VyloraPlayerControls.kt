@@ -29,7 +29,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import com.metrolist.shared.settings.Settings
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -73,13 +78,14 @@ private fun GlassCircleButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     size: Dp = 44.dp,
+    plain: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Box(
         modifier =
             modifier
                 .size(size)
-                .liquidGlass(CircleShape)
+                .then(if (plain) Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.1f)) else Modifier.liquidGlass(CircleShape))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -252,8 +258,7 @@ internal fun VyloraVolumeRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .liquidGlass(RoundedCornerShape(32.dp))
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 4.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -283,33 +288,49 @@ internal fun VyloraVolumeRow(
     }
 }
 
-internal val VyloraBleedBlue = Color.Black
+private fun coverBase(
+    stops: Array<Pair<Float, Color>>,
+    glass: Boolean,
+): Brush =
+    if (glass && stops.isNotEmpty()) {
+        Brush.verticalGradient(colorStops = stops)
+    } else {
+        Brush.verticalGradient(listOf(Color.Black, Color.Black))
+    }
+
+/** Latar polos hitam, atau gradasi warna cover saat Liquid Glass hidup. */
+@Composable
+internal fun VyloraGradientBackground(
+    stops: Array<Pair<Float, Color>>,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize().background(coverBase(stops, Settings.shared.liquidGlass)))
+}
 
 @Composable
 internal fun VyloraBleedBackground(
     artworkUrl: String,
+    stops: Array<Pair<Float, Color>>,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(Brush.verticalGradient(listOf(VyloraBleedBlue, VyloraBleedBlue)))) {
-        Box(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.62f)) {
-            AsyncImage(
-                url = artworkUrl,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                0.55f to Color.Transparent,
-                                1f to VyloraBleedBlue,
-                            ),
-                        ),
-            )
-        }
+    Box(modifier = modifier.fillMaxSize().background(coverBase(stops, Settings.shared.liquidGlass))) {
+        AsyncImage(
+            url = artworkUrl,
+            contentDescription = null,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.62f)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            brush = Brush.verticalGradient(0.55f to Color.Black, 1f to Color.Transparent),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    },
+            contentScale = ContentScale.Crop,
+        )
     }
 }
 
@@ -341,6 +362,7 @@ internal fun VyloraPlayerHeader(
 
 @Composable
 internal fun VyloraBottomActions(
+    plain: Boolean,
     isLyricsVisible: Boolean,
     isSleepTimerActive: Boolean,
     onLyricsClick: () -> Unit,
@@ -358,6 +380,7 @@ internal fun VyloraBottomActions(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GlassAction(
+            plain = plain,
             icon = MetrolistIcons.Default.Lyrics,
             description = stringResource(Res.string.lyrics),
             tint = if (isLyricsVisible) on else off,
@@ -367,6 +390,7 @@ internal fun VyloraBottomActions(
             },
         )
         GlassAction(
+            plain = plain,
             icon = MetrolistIcons.AutoMirrored.Filled.QueueMusic,
             description = stringResource(Res.string.queue),
             tint = off,
@@ -376,6 +400,7 @@ internal fun VyloraBottomActions(
             },
         )
         GlassAction(
+            plain = plain,
             icon = MetrolistIcons.Default.Share,
             description = stringResource(Res.string.share),
             tint = off,
@@ -385,6 +410,7 @@ internal fun VyloraBottomActions(
             },
         )
         GlassAction(
+            plain = plain,
             icon = MetrolistIcons.Default.Bedtime,
             description = stringResource(Res.string.sleep_timer),
             tint = if (isSleepTimerActive) on else off,
@@ -398,12 +424,13 @@ internal fun VyloraBottomActions(
 
 @Composable
 private fun GlassAction(
+    plain: Boolean,
     icon: ImageVector,
     description: String,
     tint: Color,
     onClick: () -> Unit,
 ) {
-    GlassCircleButton(onClick = onClick, size = 56.dp) {
+    GlassCircleButton(onClick = onClick, size = 56.dp, plain = plain) {
         Icon(imageVector = icon, contentDescription = description, tint = tint, modifier = Modifier.size(24.dp))
     }
 }
@@ -415,7 +442,7 @@ internal fun VyloraLyricsHeader(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
-        GlassCircleButton(onClick = onClose, size = 52.dp, modifier = Modifier.align(Alignment.CenterStart)) {
+        GlassCircleButton(onClick = onClose, size = 52.dp, plain = true, modifier = Modifier.align(Alignment.CenterStart)) {
             Icon(
                 imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
                 contentDescription = stringResource(Res.string.collapse),
@@ -427,9 +454,9 @@ internal fun VyloraLyricsHeader(
             text = stringResource(Res.string.lyrics),
             style = MaterialTheme.typography.titleMedium,
             color = Color.White,
-            modifier = Modifier.liquidGlass(RoundedCornerShape(20.dp)).padding(horizontal = 20.dp, vertical = 8.dp),
+            modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = 0.1f)).padding(horizontal = 20.dp, vertical = 8.dp),
         )
-        GlassCircleButton(onClick = onMenu, size = 52.dp, modifier = Modifier.align(Alignment.CenterEnd)) {
+        GlassCircleButton(onClick = onMenu, size = 52.dp, plain = true, modifier = Modifier.align(Alignment.CenterEnd)) {
             Icon(
                 imageVector = MetrolistIcons.Default.MoreHoriz,
                 contentDescription = stringResource(Res.string.more_lyrics_options),
@@ -451,7 +478,7 @@ internal fun VyloraLyricsSongCard(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().liquidGlass(RoundedCornerShape(28.dp)).padding(12.dp),
+        modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.White.copy(alpha = 0.1f)).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (artworkUrl != null) {

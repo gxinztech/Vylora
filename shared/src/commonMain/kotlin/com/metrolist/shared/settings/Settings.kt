@@ -470,6 +470,7 @@ class Settings(
     var slimNavBar by preference(SlimNavBarKey, false)
     var floatingNavBar by preference(FloatingNavBarKey, false)
     var floatingTopBar by preference(FloatingTopBarKey, false)
+    var liquidGlass by preference(LiquidGlassKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
 

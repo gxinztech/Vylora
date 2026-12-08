@@ -87,7 +87,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.expressiveMiniPlayerButtons
 import com.metrolist.shared.ui.components.PlayerSheetSurface
-import com.metrolist.shared.ui.theme.GlassBorder
+import com.metrolist.shared.ui.theme.glassBorder
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberTrackMarquee
@@ -217,7 +217,7 @@ fun ExpressiveMiniPlayer(
         glass = true,
         color = containerColor,
         elevation = 0.dp,
-        border = GlassBorder,
+        border = glassBorder(),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
             val controlsMaxWidth = maxWidth * 0.5f

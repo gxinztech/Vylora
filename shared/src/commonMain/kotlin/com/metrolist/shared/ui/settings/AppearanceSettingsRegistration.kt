@@ -482,6 +482,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     enabled = !settings.floatingNavBar,
                 ) { settings.slimNavBar = it }
                 switch(
+                    id = "liquidGlass",
+                    title = stringResource(Res.string.appearance_liquid_glass),
+                    description = stringResource(Res.string.appearance_liquid_glass_description),
+                    checked = settings.liquidGlass,
+                ) { settings.liquidGlass = it }
+                switch(
                     id = "floatingNavigation",
                     title = stringResource(Res.string.appearance_floating_bottom_nav),
                     description = stringResource(Res.string.appearance_floating_bottom_nav_description),

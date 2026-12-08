@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.settings.Settings
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
@@ -34,9 +35,14 @@ val GlassBorder = BorderStroke(1.dp, GlassEdgeBrush)
 @Composable
 fun Modifier.glassSource(): Modifier = hazeSource(LocalGlassHaze.current)
 
-/** Isi kaca: blur isi di belakangnya, tint netral tipis, dan kilau di bagian atas. */
+/** Border kaca; null saat Liquid Glass mati. */
+@Composable
+fun glassBorder(): BorderStroke? = if (Settings.shared.liquidGlass) GlassBorder else null
+
+/** Isi kaca: blur isi di belakangnya, tint netral tipis, dan kilau di bagian atas. Mati = hitam polos. */
 @Composable
 fun Modifier.glassBackdrop(): Modifier {
+    if (!Settings.shared.liquidGlass) return this.background(Color.Black)
     val surface = MaterialTheme.colorScheme.surface
     return this
         .hazeEffect(LocalGlassHaze.current) {
@@ -48,4 +54,7 @@ fun Modifier.glassBackdrop(): Modifier {
 }
 
 @Composable
-fun Modifier.liquidGlass(shape: Shape): Modifier = this.clip(shape).glassBackdrop().border(GlassBorder, shape)
+fun Modifier.liquidGlass(shape: Shape): Modifier {
+    val base = this.clip(shape).glassBackdrop()
+    return if (Settings.shared.liquidGlass) base.border(GlassBorder, shape) else base
+}

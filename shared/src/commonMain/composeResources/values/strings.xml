@@ -1163,6 +1163,8 @@
     <!-- Translators: Supporting text beneath the slim bottom nav option in the Appearance settings. -->
     <string name="appearance_slim_bottom_nav_description">Remove labels from the navigation bar</string>
     <!-- Translators: Option label for the floating bottom navigation bar in the Appearance settings. -->
+    <string name="appearance_liquid_glass">Liquid Glass</string>
+    <string name="appearance_liquid_glass_description">Turn the bottom bar, mini player, player and lyrics into frosted glass with cover-colored backgrounds. When off, they stay plain black.</string>
     <string name="appearance_floating_bottom_nav">Floating navigation bar</string>
     <!-- Translators: Supporting text beneath the floating bottom nav option in the Appearance settings. -->
     <string name="appearance_floating_bottom_nav_description">Show a floating bar above the system navigation area. It has Home, Library and a separate Search button.</string>
