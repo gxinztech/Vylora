@@ -8,8 +8,10 @@
 package com.metrolist.shared.ui.design.expressive.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -36,6 +38,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -86,9 +89,7 @@ import com.metrolist.shared.settings.expressiveMiniPlayerButtons
 import com.metrolist.shared.ui.components.PlayerSheetSurface
 import com.metrolist.shared.ui.theme.GlassBorder
 import com.metrolist.shared.ui.components.WavyCircularProgressIndicator
-import com.metrolist.shared.ui.components.currentSongArtworkShape
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -102,6 +103,8 @@ val ExpressiveMiniPlayerHeight = 64.dp
 private val ExpressiveMiniPlayerCornerRadius = 32.dp
 private val ExpressiveMiniPlayerRingedArtworkSize = 38.dp
 private val ExpressiveMiniPlayerProgressRingSize = 54.dp
+
+private const val ArtworkSpinMillis = 12_000
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -138,18 +141,21 @@ fun ExpressiveMiniPlayer(
     val scheme = MaterialTheme.colorScheme
     val containerColor = scheme.surface.copy(alpha = 0f)
     val onContainer = scheme.onSurface
-    val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
+    val artworkShape = CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
     val artworkMotionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val artworkMotionEnabled =
-        settings.expressiveMiniPlayerCookieArtwork && settings.expressiveMiniPlayerShapeMotion &&
-            artworkMotionScale > 0f && !rememberReducedMotion()
-    val artworkShapeRotation by rememberArtworkShapeRotation(
-        spinning = active && isPlaying,
-        motionEnabled = artworkMotionEnabled,
-    )
+    val artworkSpinEnabled = settings.expressiveMiniPlayerShapeMotion && artworkMotionScale > 0f && !rememberReducedMotion()
+    val artworkSpin = remember { Animatable(0f) }
+    // Putar terus selama lagu jalan; saat jeda berhenti di sudut terakhir seperti piringan kaset.
+    LaunchedEffect(active && isPlaying && artworkSpinEnabled) {
+        if (active && isPlaying && artworkSpinEnabled) {
+            while (true) {
+                artworkSpin.animateTo(artworkSpin.value + 360f, tween(ArtworkSpinMillis, easing = LinearEasing))
+            }
+        }
+    }
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     val playLabel = playbackActionLabel ?: stringResource(if (isPlaying) Res.string.pause else Res.string.play)
     var isFocused by remember { mutableStateOf(false) }
@@ -230,7 +236,7 @@ fun ExpressiveMiniPlayer(
                         modifier =
                             Modifier
                                 .size(artworkSize)
-                                .graphicsLayer { rotationZ = artworkShapeRotation }
+                                .graphicsLayer { rotationZ = artworkSpin.value }
                                 .clip(artworkShape)
                                 .then(
                                     if (settings.expressiveMiniPlayerArtworkPlayback) {
@@ -249,10 +255,7 @@ fun ExpressiveMiniPlayer(
                     ) {
                         Box(
                             contentAlignment = Alignment.Center,
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer { rotationZ = -artworkShapeRotation },
+                            modifier = Modifier.fillMaxSize(),
                         ) {
                             AsyncImage(
                                 url = song.previewThumbnailUrl,

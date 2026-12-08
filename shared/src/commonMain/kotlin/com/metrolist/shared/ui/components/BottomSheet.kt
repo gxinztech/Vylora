@@ -81,8 +81,10 @@ import com.metrolist.shared.ui.theme.uiEnhanced
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.sin
 
 private object HiddenSheetContentShape : Shape {
     override fun createOutline(
@@ -219,14 +221,6 @@ fun BottomSheet(
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
     val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
     val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
-    // Mode kaca: isi player sudah kelihatan sejak awal gerakan menutup, supaya efek miring dan menciutnya terlihat.
-    val glassMotion = container?.style?.glass == true
-    val expandedAlphaOf: (Float) -> Float =
-        if (glassMotion) {
-            { progress -> ((progress - 0.1f) / 0.6f).coerceIn(0f, 1f) }
-        } else {
-            expandedAlpha
-        }
     val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
 
     val fadeStrategy = CompositingStrategy.Auto
@@ -332,6 +326,16 @@ fun BottomSheet(
                             .toPx()
                             .coerceAtLeast(0f)
                     translationY = y
+                    if (morphCollapsedContainer) {
+                        // Seluruh kartu player miring dan menciut sebentar saat dibuka atau ditutup, puncaknya di tengah gerakan.
+                        val bell = sin(PI.toFloat() * state.progress.coerceIn(0f, 1f))
+                        transformOrigin = TransformOrigin(0.5f, 0.85f)
+                        rotationZ = PlayerSheetTilt * bell
+                        val scale = 1f - PlayerSheetShrink * bell
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = PlayerSheetShift.toPx() * bell
+                    }
                     val bounds = container?.bounds
                     val style = container?.style
                     shape =
@@ -401,7 +405,7 @@ fun BottomSheet(
                         .layout { measurable, constraints ->
                             val placeable = measurable.measure(constraints)
                             layout(placeable.width, placeable.height) {
-                                if (!state.isCollapsed && !state.isDismissed && expandedAlphaOf(state.progress) > 0f) {
+                                if (!state.isCollapsed && !state.isDismissed && expandedAlpha(state.progress) > 0f) {
                                     placeable.placeRelative(0, 0)
                                 }
                             }
@@ -413,16 +417,7 @@ fun BottomSheet(
                         .graphicsLayer {
                             compositingStrategy =
                                 if (state.progress > 0f && state.progress < 1f) CompositingStrategy.Offscreen else fadeStrategy
-                            alpha = expandedAlphaOf(state.progress).coerceIn(0f, 1f)
-                            val collapse = 1f - state.progress.coerceIn(0f, 1f)
-                            if (collapse > 0f && collapse < 1f) {
-                                // Pemain menciut dan miring ke arah mini player, bukan cuma terpotong.
-                                transformOrigin = TransformOrigin(0.15f, 0.9f)
-                                rotationZ = PlayerCollapseTilt * collapse
-                                val scale = 1f - PlayerCollapseShrink * collapse
-                                scaleX = scale
-                                scaleY = scale
-                            }
+                            alpha = expandedAlpha(state.progress).coerceIn(0f, 1f)
                             if (backProgress != null) {
                                 applySheetBackTransform(backProgress.value, (state.expandedBound - state.value).toPx().coerceAtLeast(0f))
                             }
@@ -487,8 +482,9 @@ fun BottomSheet(
     }
 }
 
-private const val PlayerCollapseTilt = 20f
-private const val PlayerCollapseShrink = 0.5f
+private const val PlayerSheetTilt = 18f
+private const val PlayerSheetShrink = 0.14f
+private val PlayerSheetShift = 36.dp
 
 @Stable
 class BottomSheetState(
