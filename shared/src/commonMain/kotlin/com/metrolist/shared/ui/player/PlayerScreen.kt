@@ -2600,6 +2600,16 @@ fun PlayerScreen(
                                                 buttonColor = metadataColor,
                                                 onButtonColor = vintageOnButtonColor(metadataColor),
                                             )
+                                        } else if (!uiState.isLyricsVisible) {
+                                            VyloraTitleActions(
+                                                isLiked = isLiked,
+                                                onLikeClick = toggleDisplayedLike,
+                                                onMoreClick = {
+                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                    showPlayerMenu = true
+                                                },
+                                                contentColor = metadataColor,
+                                            )
                                         } else {
                                             PlayerActionRow(
                                                 isLyricsVisible = uiState.isLyricsVisible,
@@ -2771,36 +2781,23 @@ fun PlayerScreen(
                                                 }
 
                                                 PlayerType.MODERN -> {
-                                                    PlayerPrimaryControls(
+                                                    VyloraTransportRow(
                                                         isPlaying = isPlaying,
                                                         isLoading = isPlayerLoading && contentActive,
-                                                        showLoadingIndicator = !hasVisibleVideoTransitionIndicator,
-                                                        playText = stringResource(Res.string.play),
-                                                        pauseText = stringResource(Res.string.pause),
-                                                        onSkipPrevious = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.previous()
-                                                        },
-                                                        onTogglePlay = {
-                                                            Logger.d(
-                                                                "Haptics",
-                                                                "Trigger PlayerScreen play pause click isPlaying=$isPlaying",
-                                                            )
-                                                            viewModel.togglePlayPause()
-                                                        },
-                                                        onSkipNext = {
-                                                            Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            viewModel.next()
-                                                        },
-                                                        showLabels = true,
-                                                        sideButtonContainerColor = sideButtonContainerColor,
-                                                        sideButtonContentColor = sideButtonContentColor,
-                                                        useRoundedRect = Settings.shared.useRoundedRectPlayButton,
-                                                        modifier = Modifier.fillMaxWidth(),
-                                                        buttonHeight = primaryControlSize,
-                                                        playPauseFocusRequester = playPauseFocusRequester,
+                                                        isShuffleOn = isShuffleOn,
+                                                        repeatMode = repeatMode,
+                                                        onToggleShuffle = viewModel::toggleShuffle,
+                                                        onToggleRepeat = viewModel::toggleRepeat,
+                                                        onSkipPrevious = viewModel::previous,
+                                                        onTogglePlay = viewModel::togglePlayPause,
+                                                        onSkipNext = viewModel::next,
+                                                        contentColor = textBackgroundColor,
+                                                    )
+                                                    Spacer(modifier = Modifier.height(8.dp))
+                                                    VyloraVolumeRow(
+                                                        volume = volume,
+                                                        onVolumeChange = { playerConnection?.setVolume(it) },
+                                                        contentColor = textBackgroundColor,
                                                     )
                                                 }
                                             }
